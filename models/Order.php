@@ -47,6 +47,55 @@ class Order extends BaseModel {
                 $this->db->exec("ALTER TABLE orders ADD COLUMN shipped_at DATETIME DEFAULT NULL COMMENT 'Thời điểm bắt đầu giao hàng'");
             }
 
+            // Bổ sung các cột thông tin bên giao vận & shipper:
+            // shipping_carrier: Hãng vận chuyển (SPX Express, Giao Hàng Nhanh, Viettel Post, Giao Hàng Tiết Kiệm, v.v.)
+            $hasCarrierCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'shipping_carrier'")->fetchColumn();
+            if ($hasCarrierCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN shipping_carrier VARCHAR(100) DEFAULT 'NEXVORA Express' COMMENT 'Đơn vị vận chuyển'");
+            }
+
+            // tracking_code: Mã vận đơn giao hàng
+            $hasTrackingCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'tracking_code'")->fetchColumn();
+            if ($hasTrackingCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN tracking_code VARCHAR(100) DEFAULT NULL COMMENT 'Mã vận đơn'");
+            }
+
+            // shipper_name: Tên người giao hàng
+            $hasShipperNameCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'shipper_name'")->fetchColumn();
+            if ($hasShipperNameCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN shipper_name VARCHAR(150) DEFAULT NULL COMMENT 'Tên nhân viên giao hàng'");
+            }
+
+            // shipper_phone: Số điện thoại nhân viên giao hàng
+            $hasShipperPhoneCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'shipper_phone'")->fetchColumn();
+            if ($hasShipperPhoneCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN shipper_phone VARCHAR(20) DEFAULT NULL COMMENT 'SĐT nhân viên giao hàng'");
+            }
+
+            // shipper_status: Trạng thái của shipper ('assigned', 'picked_up', 'delivering', 'delivered', 'failed', 'returned')
+            $hasShipperStatusCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'shipper_status'")->fetchColumn();
+            if ($hasShipperStatusCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN shipper_status VARCHAR(50) DEFAULT NULL COMMENT 'Trạng thái xử lý của Shipper'");
+            }
+
+            // shipper_note: Ghi chú giao hàng hoặc lý do giao thất bại/trả hàng về
+            $hasShipperNoteCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'shipper_note'")->fetchColumn();
+            if ($hasShipperNoteCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN shipper_note TEXT DEFAULT NULL COMMENT 'Ghi chú hoặc lý do trả hàng từ Shipper'");
+            }
+
+            // order_feedback: Đánh giá / nhận xét của khách hàng gửi về admin sau khi nhận hàng
+            $hasFeedbackCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'order_feedback'")->fetchColumn();
+            if ($hasFeedbackCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN order_feedback TEXT DEFAULT NULL COMMENT 'Đánh giá nhận xét của khách về admin/dịch vụ'");
+            }
+
+            // order_rating: Số sao đánh giá dịch vụ đơn hàng (1-5 sao)
+            $hasRatingCol = (int)$this->db->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'order_rating'")->fetchColumn();
+            if ($hasRatingCol === 0) {
+                $this->db->exec("ALTER TABLE orders ADD COLUMN order_rating TINYINT(4) DEFAULT NULL COMMENT 'Số sao đánh giá dịch vụ (1-5)'");
+            }
+
             // Tự động tạo bảng lưu trữ Khách đặt giữ chỗ (CSKH liên hệ sau - chống ghim hàng)
             $this->db->exec("
                 CREATE TABLE IF NOT EXISTS guest_reservations (
@@ -1207,6 +1256,169 @@ class Order extends BaseModel {
         $stmt->execute([$reason, $refundInfoStr, $appendNote, $orderId]);
 
         return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Cập nhật thông tin giao vận & gán Người giao hàng (Shipper)
+     */
+    public function updateShippingInfo(int $orderId, array $shippingData): bool {
+        $fields = [];
+        $params = [];
+
+        if (isset($shippingData['shipping_carrier'])) {
+            $fields[] = "shipping_carrier = ?";
+            $params[] = trim($shippingData['shipping_carrier']);
+        }
+        if (isset($shippingData['tracking_code'])) {
+            $fields[] = "tracking_code = ?";
+            $params[] = trim($shippingData['tracking_code']);
+        }
+        if (isset($shippingData['shipper_name'])) {
+            $fields[] = "shipper_name = ?";
+            $params[] = trim($shippingData['shipper_name']);
+        }
+        if (isset($shippingData['shipper_phone'])) {
+            $fields[] = "shipper_phone = ?";
+            $params[] = trim($shippingData['shipper_phone']);
+        }
+        if (isset($shippingData['shipper_status'])) {
+            $fields[] = "shipper_status = ?";
+            $params[] = trim($shippingData['shipper_status']);
+        }
+        if (isset($shippingData['shipper_note'])) {
+            $fields[] = "shipper_note = ?";
+            $params[] = trim($shippingData['shipper_note']);
+        }
+
+        if (empty($fields)) {
+            return false;
+        }
+
+        $params[] = $orderId;
+        $sql = "UPDATE orders SET " . implode(', ', $fields) . " WHERE id = ?";
+        $stmt = $this->db->prepare($sql);
+        $ok = $stmt->execute($params);
+
+        if ($ok) {
+            try {
+                require_once __DIR__ . '/../services/RealtimeService.php';
+                $order = $this->getById($orderId);
+                RealtimeService::publish(
+                    'order_shipping_updated',
+                    'all',
+                    'order',
+                    $orderId,
+                    'shipping_update',
+                    'Cập nhật vận chuyển #' . ($order['order_code'] ?? $orderId),
+                    "Đơn hàng #{$order['order_code']} đã cập nhật thông tin giao vận.",
+                    $shippingData,
+                    !empty($order['user_id']) ? (int)$order['user_id'] : null
+                );
+            } catch (Throwable $e) {}
+        }
+
+        return $ok;
+    }
+
+    /**
+     * Shipper xác nhận giao hàng thành công hoặc từ chối nhận hàng/trả về
+     */
+    public function shipperUpdateDelivery(int $orderId, string $action, string $note = '', ?string $shipperName = null, ?string $shipperPhone = null): bool {
+        $order = $this->getById($orderId);
+        if (!$order) return false;
+
+        if ($action === 'delivered') {
+            // Shipper giao hàng thành công -> chuyển sang completed, COD thành paid
+            $newPayment = ($order['payment_method'] === 'cod') ? 'paid' : $order['payment_status'];
+            $appendNote = "\n[SHIPPER GIAO THÀNH CÔNG " . date('d/m/Y H:i') . "]: Khách đã nhận hàng. " . ($note ? "Ghi chú: $note" : "");
+            
+            $sql = "UPDATE orders SET order_status = 'completed', payment_status = ?, completed_at = NOW(), shipper_status = 'delivered', shipper_note = ?, notes = CONCAT(IFNULL(notes, ''), ?) WHERE id = ?";
+            $stmt = $this->db->prepare($sql);
+            $res = $stmt->execute([$newPayment, $note, $appendNote, $orderId]);
+            
+            if ($res) {
+                try {
+                    require_once __DIR__ . '/../services/RealtimeService.php';
+                    RealtimeService::publish(
+                        'order_status_updated',
+                        'all',
+                        'order',
+                        $orderId,
+                        'delivered',
+                        '🎉 Giao hàng thành công!',
+                        "Đơn hàng #{$order['order_code']} đã được giao thành công đến khách hàng.",
+                        ['order_id' => $orderId, 'new_status' => 'completed'],
+                        !empty($order['user_id']) ? (int)$order['user_id'] : null
+                    );
+                } catch (Throwable $e) {}
+            }
+            return $res;
+        } elseif ($action === 'returned' || $action === 'failed') {
+            // Shipper không giao được / người giao không nhận hàng / trả hàng về kho
+            // Hoàn hàng về kho
+            $this->restoreStock($orderId);
+            $this->releaseCoupon($order);
+
+            $newPayment = ($order['payment_status'] === 'paid') ? 'refunded' : $order['payment_status'];
+            $reason = "Shipper trả hàng về kho: " . ($note ?: 'Không thể liên lạc hoặc người giao trả hàng về');
+            $appendNote = "\n[SHIPPER TRẢ HÀNG " . date('d/m/Y H:i') . "]: $reason";
+
+            $sql = "UPDATE orders SET order_status = 'returned', payment_status = ?, shipper_status = 'returned', shipper_note = ?, cancel_reason = ?, notes = CONCAT(IFNULL(notes, ''), ?) WHERE id = ?";
+            $stmt = $this->db->prepare($sql);
+            $res = $stmt->execute([$newPayment, $note, $reason, $appendNote, $orderId]);
+
+            if ($res) {
+                try {
+                    require_once __DIR__ . '/../services/RealtimeService.php';
+                    RealtimeService::publish(
+                        'order_status_updated',
+                        'all',
+                        'order',
+                        $orderId,
+                        'shipper_returned',
+                        '📦 Đơn hàng trả về kho',
+                        "Đơn hàng #{$order['order_code']} được Shipper chuyển trả về kho: $note",
+                        ['order_id' => $orderId, 'new_status' => 'returned'],
+                        !empty($order['user_id']) ? (int)$order['user_id'] : null
+                    );
+                } catch (Throwable $e) {}
+            }
+            return $res;
+        }
+
+        return false;
+    }
+
+    /**
+     * Khách hàng gửi đánh giá nhận xét về đơn hàng / admin
+     */
+    public function saveOrderFeedback(int $orderId, int $rating, string $feedback): bool {
+        $rating = max(1, min(5, $rating));
+        $feedback = trim($feedback);
+
+        $sql = "UPDATE orders SET order_rating = ?, order_feedback = ?, notes = CONCAT(IFNULL(notes, ''), ?) WHERE id = ?";
+        $append = "\n[ĐÁNH GIÁ ĐƠN HÀNG " . date('d/m/Y H:i') . "]: {$rating} sao - Nội dung: {$feedback}";
+        $stmt = $this->db->prepare($sql);
+        $res = $stmt->execute([$rating, $feedback, $append, $orderId]);
+
+        if ($res) {
+            try {
+                require_once __DIR__ . '/../services/RealtimeService.php';
+                $order = $this->getById($orderId);
+                RealtimeService::publish(
+                    'order_feedback_submitted',
+                    'admin',
+                    'order',
+                    $orderId,
+                    'feedback',
+                    '⭐ Đánh giá đơn hàng mới',
+                    "Khách {$order['customer_name']} đã đánh giá {$rating} sao cho đơn #{$order['order_code']}: {$feedback}",
+                    ['order_id' => $orderId, 'rating' => $rating, 'feedback' => $feedback]
+                );
+            } catch (Throwable $e) {}
+        }
+
+        return $res;
     }
 
     /**

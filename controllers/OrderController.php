@@ -448,4 +448,126 @@ class OrderController extends BaseController {
 
         $this->safeRedirect($redirectUrl, BASE_URL . 'index.php?url=auth/orders');
     }
+
+    /**
+     * Khách hàng gửi đánh giá nhận xét về đơn hàng / admin
+     */
+    public function feedback(): void {
+        $orderCode = trim($_POST['order_code'] ?? '');
+        $redirectUrl = !empty($_POST['redirect_to']) ? $_POST['redirect_to'] : BASE_URL . 'index.php?url=auth/orders';
+
+        if (!Csrf::validateRequest()) {
+            $_SESSION['flash_user_order_err'] = 'Phiên làm việc không hợp lệ (CSRF). Vui lòng thử lại!';
+            $this->safeRedirect($redirectUrl, BASE_URL . 'index.php?url=auth/orders');
+            return;
+        }
+
+        if (empty($orderCode)) {
+            $_SESSION['flash_user_order_err'] = 'Thiếu mã đơn hàng cần đánh giá!';
+            $this->safeRedirect($redirectUrl, BASE_URL . 'index.php?url=auth/orders');
+            return;
+        }
+
+        $orderModel = new Order();
+        $order = $orderModel->getByCode($orderCode);
+
+        if (!$order) {
+            $_SESSION['flash_user_order_err'] = 'Không tìm thấy đơn hàng #' . htmlspecialchars($orderCode) . '!';
+            $this->safeRedirect($redirectUrl, BASE_URL . 'index.php?url=auth/orders');
+            return;
+        }
+
+        // Chỉ được đánh giá khi đơn đã hoàn thành
+        if ($order['order_status'] !== 'completed') {
+            $_SESSION['flash_user_order_err'] = 'Đơn hàng chưa hoàn thành, chưa thể gửi đánh giá dịch vụ!';
+            $this->safeRedirect($redirectUrl, BASE_URL . 'index.php?url=auth/orders');
+            return;
+        }
+
+        $rating = (int)($_POST['rating'] ?? 5);
+        $feedback = trim($_POST['feedback'] ?? '');
+
+        if ($rating < 1 || $rating > 5) {
+            $rating = 5;
+        }
+
+        $success = $orderModel->saveOrderFeedback((int)$order['id'], $rating, $feedback);
+        if ($success) {
+            $_SESSION['flash_user_order_msg'] = "Cảm ơn bạn đã gửi đánh giá {$rating} sao và đóng góp ý kiến cho NEXVORA!";
+        } else {
+            $_SESSION['flash_user_order_err'] = "Có lỗi xảy ra khi lưu đánh giá. Vui lòng thử lại sau!";
+        }
+
+        $this->safeRedirect($redirectUrl, BASE_URL . 'index.php?url=auth/orders');
+    }
+
+    /**
+     * Cổng tương tác dành cho Người giao hàng (Shipper Portal / Simulator)
+     */
+    public function shipperPortal(): void {
+        $orderModel = new Order();
+        $orderCode = trim($_GET['code'] ?? $_POST['order_code'] ?? '');
+        $order = null;
+
+        if ($orderCode !== '') {
+            $order = $orderModel->getByCode($orderCode);
+        }
+
+        // Lấy danh sách các đơn đang ở trạng thái 'shipping' (đang giao hàng)
+        $shippingOrders = $orderModel->getAll(100, 0, 'shipping');
+
+        $this->render('order/shipper', [
+            'pageTitle' => 'Cổng thông tin Giao hàng & Vận chuyển - NEXVORA Shipper',
+            'order' => $order,
+            'shippingOrders' => $shippingOrders
+        ]);
+    }
+
+    /**
+     * Shipper thực hiện cập nhật giao hàng hoặc trả hàng về
+     */
+    public function shipperAction(): void {
+        $orderCode = trim($_POST['order_code'] ?? '');
+        $action = trim($_POST['shipper_action'] ?? ''); // 'delivered' hoặc 'returned'
+        $note = trim($_POST['shipper_note'] ?? '');
+        $redirectUrl = BASE_URL . 'index.php?url=order/shipper' . ($orderCode ? '&code=' . urlencode($orderCode) : '');
+
+        if (!Csrf::validateRequest()) {
+            $_SESSION['flash_shipper_err'] = 'Phiên làm việc không hợp lệ (CSRF).';
+            $this->redirect($redirectUrl);
+            return;
+        }
+
+        $orderModel = new Order();
+        $order = $orderModel->getByCode($orderCode);
+
+        if (!$order) {
+            $_SESSION['flash_shipper_err'] = 'Không tìm thấy đơn hàng #' . htmlspecialchars($orderCode);
+            $this->redirect($redirectUrl);
+            return;
+        }
+
+        if ($order['order_status'] !== 'shipping') {
+            $_SESSION['flash_shipper_err'] = "Đơn hàng #{$orderCode} hiện không ở trạng thái Đang giao (hiện tại: {$order['order_status']})!";
+            $this->redirect($redirectUrl);
+            return;
+        }
+
+        $shipperName = trim($_POST['shipper_name'] ?? ($order['shipper_name'] ?: 'Nhân viên giao hàng'));
+        $shipperPhone = trim($_POST['shipper_phone'] ?? ($order['shipper_phone'] ?: ''));
+
+        $success = $orderModel->shipperUpdateDelivery((int)$order['id'], $action, $note, $shipperName, $shipperPhone);
+
+        if ($success) {
+            if ($action === 'delivered') {
+                $_SESSION['flash_shipper_msg'] = "🎉 Đã xác nhận giao thành công đơn hàng #{$orderCode} cho khách hàng!";
+            } else {
+                $_SESSION['flash_shipper_msg'] = "📦 Đã ghi nhận Người giao hàng trả đơn #{$orderCode} về kho thành công!";
+            }
+        } else {
+            $_SESSION['flash_shipper_err'] = "Có lỗi xảy ra khi cập nhật thao tác giao vận!";
+        }
+
+        $this->redirect($redirectUrl);
+    }
 }

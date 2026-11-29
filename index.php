@@ -253,6 +253,12 @@ switch ($route) {
             $controller->cancel();
         } elseif ($action === 'return' || $action === 'request-return') {
             $controller->returnOrder();
+        } elseif ($action === 'feedback') {
+            $controller->feedback();
+        } elseif ($action === 'shipper' || $action === 'shipping-portal') {
+            $controller->shipperPortal();
+        } elseif ($action === 'shipper-action') {
+            $controller->shipperAction();
         } elseif ($action === 'delete-user-order' || $action === 'delete') {
             $controller->deleteUserOrder();
         } else {
