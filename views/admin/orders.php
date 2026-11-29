@@ -507,13 +507,13 @@
                                                         <input type="hidden" name="ajax" value="1">
                                                         <?= csrf_field() ?>
                                                         
-                                                        <!-- Trạng thái đơn hàng (Tuân thủ máy trạng thái 1 chiều) -->
+                                                        <!-- Trạng thái đơn hàng (Tuân thủ máy trạng thái 1 chiều, hỗ trợ Admin chọn Hoàn thành để test trực tiếp trên localhost) -->
                                                         <?php
                                                             $allowedStateMap = [
-                                                                'pending' => ['pending' => '⏳ Chờ duyệt', 'confirmed' => '✅ Đã duyệt', 'cancelled' => '❌ Hủy đơn'],
-                                                                'confirmed' => ['confirmed' => '✅ Đã duyệt', 'shipping' => '🚚 Đang giao', 'cancelled' => '❌ Hủy đơn'],
+                                                                'pending' => ['pending' => '⏳ Chờ duyệt', 'confirmed' => '✅ Đã duyệt', 'completed' => '🎉 Hoàn thành (Test)', 'cancelled' => '❌ Hủy đơn'],
+                                                                'confirmed' => ['confirmed' => '✅ Đã duyệt', 'shipping' => '🚚 Đang giao', 'completed' => '🎉 Hoàn thành', 'cancelled' => '❌ Hủy đơn'],
                                                                 'shipping' => ['shipping' => '🚚 Đang giao', 'completed' => '🎉 Hoàn thành'],
-                                                                'completed' => ['completed' => '🎉 Hoàn thành', 'returned' => '🔄 Đã trả hàng'],
+                                                                'completed' => ['completed' => '🎉 Hoàn thành'],
                                                                 'return_requested' => ['return_requested' => '📨 Yêu cầu trả hàng (chờ duyệt)', 'returned' => '🔄 Đã trả hàng', 'completed' => '🎉 Hoàn thành (Từ chối)'],
                                                                 'returned' => ['returned' => '🔄 Đã trả hàng'],
                                                                 'cancelled' => ['cancelled' => '❌ Đã hủy']
