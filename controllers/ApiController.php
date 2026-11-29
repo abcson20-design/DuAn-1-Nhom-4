@@ -158,6 +158,13 @@ class ApiController extends BaseController
         $shipping = 0;
         $finalTotal = max(0, $selectedSubtotal - $discount + $shipping);
 
+        $currUser = $_SESSION['user'] ?? $_SESSION['admin_user'] ?? null;
+        $userId = !empty($currUser['id']) ? (int)$currUser['id'] : null;
+        $userEmail = !empty($currUser['email']) ? (string)$currUser['email'] : null;
+        $userPhone = !empty($currUser['phone']) ? (string)$currUser['phone'] : null;
+        $couponModel = new Coupon();
+        $availableCoupons = $couponModel->getAvailableCoupons($selectedSubtotal, $userId, $cart, $userEmail, $userPhone);
+
         $this->json([
             'success' => true,
             'items' => $items,
@@ -174,7 +181,8 @@ class ApiController extends BaseController
             'shipping_formatted' => '0đ (Miễn phí)',
             'final_total' => $finalTotal,
             'final_total_formatted' => number_format($finalTotal, 0, ',', '.') . 'đ',
-            'coupon_code' => $_SESSION['coupon_code'] ?? null
+            'coupon_code' => $_SESSION['coupon_code'] ?? null,
+            'available_coupons' => $availableCoupons
         ]);
     }
 
