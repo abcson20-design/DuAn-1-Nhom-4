@@ -170,6 +170,8 @@ switch ($route) {
         $controller = new CheckoutController();
         if ($action === 'process') {
             $controller->process();
+        } elseif ($action === 'update-shipping') {
+            $controller->updateShipping();
         } elseif ($action === 'apply-coupon') {
             $controller->applyCoupon();
         } elseif ($action === 'remove-coupon') {

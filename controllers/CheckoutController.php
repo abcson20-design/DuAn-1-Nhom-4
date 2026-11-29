@@ -90,7 +90,14 @@ class CheckoutController extends BaseController {
             $discount = $_SESSION['discount_amount'] ?? 0;
         }
 
-        $shipping = 0; // Phí vận chuyển mặc định: Miễn phí (0đ)
+        // Tính cước phí vận chuyển theo khu vực / Tỉnh thành (Kho xuất phát tại Thanh Hóa)
+        require_once __DIR__ . '/../models/ShippingService.php';
+        $selectedProvince = $_SESSION['shipping_province'] ?? 'Thanh Hóa';
+        $shippingInfo = ShippingService::calculateFee($selectedProvince, $subtotal);
+        $shipping = (float)$shippingInfo['fee'];
+        $_SESSION['shipping_fee'] = $shipping;
+        $_SESSION['shipping_province'] = $selectedProvince;
+
         $finalTotal = max(0, $subtotal - $discount + $shipping);
         $availableCoupons = $couponModel->getAvailableCoupons($subtotal, $currentUserId, $cart, $userEmail, $userPhone);
         $appliedCoupon = $_SESSION['applied_coupon'] ?? null;
@@ -114,6 +121,9 @@ class CheckoutController extends BaseController {
             'subtotal' => $subtotal,
             'discount' => $discount,
             'shipping' => $shipping,
+            'shippingInfo' => $shippingInfo,
+            'provinces' => ShippingService::getProvinces(),
+            'selectedProvince' => $selectedProvince,
             'finalTotal' => $finalTotal,
             'currentUser' => $currentUser,
             'availableCoupons' => $availableCoupons,
@@ -189,7 +199,8 @@ class CheckoutController extends BaseController {
 
             if ($isAjax) {
                 header('Content-Type: application/json; charset=utf-8');
-                $shipping = 0;
+                require_once __DIR__ . '/../models/ShippingService.php';
+                $shipping = (float)($_SESSION['shipping_fee'] ?? ShippingService::FEE_TIER_1);
                 $finalTotal = max(0, $subtotal - (float)$result['discount'] + $shipping);
                 echo json_encode([
                     'success' => true,
@@ -199,6 +210,7 @@ class CheckoutController extends BaseController {
                     'subtotal' => $subtotal,
                     'subtotal_formatted' => number_format($subtotal, 0, ',', '.') . 'đ',
                     'shipping' => $shipping,
+                    'shipping_formatted' => number_format($shipping, 0, ',', '.') . 'đ',
                     'final_total' => $finalTotal,
                     'final_total_formatted' => number_format($finalTotal, 0, ',', '.') . 'đ',
                     'code' => $result['coupon']['code'],
@@ -240,7 +252,8 @@ class CheckoutController extends BaseController {
             foreach ($cart as $item) {
                 $subtotal += $item['price'] * $item['quantity'];
             }
-            $shipping = 0;
+            require_once __DIR__ . '/../models/ShippingService.php';
+            $shipping = (float)($_SESSION['shipping_fee'] ?? ShippingService::FEE_TIER_1);
             $finalTotal = max(0, $subtotal + $shipping);
             echo json_encode([
                 'success' => true,
@@ -249,6 +262,8 @@ class CheckoutController extends BaseController {
                 'discount_formatted' => '0đ',
                 'subtotal' => $subtotal,
                 'subtotal_formatted' => number_format($subtotal, 0, ',', '.') . 'đ',
+                'shipping' => $shipping,
+                'shipping_formatted' => number_format($shipping, 0, ',', '.') . 'đ',
                 'final_total' => $finalTotal,
                 'final_total_formatted' => number_format($finalTotal, 0, ',', '.') . 'đ'
             ], JSON_UNESCAPED_UNICODE);
@@ -256,6 +271,72 @@ class CheckoutController extends BaseController {
         }
 
         $this->redirect(BASE_URL . 'index.php?url=checkout');
+    }
+
+    /**
+     * AJAX Cập nhật cước phí vận chuyển theo Tỉnh / Thành phố
+     */
+    public function updateShipping(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        require_once __DIR__ . '/../models/ShippingService.php';
+        require_once __DIR__ . '/../models/Coupon.php';
+
+        $province = trim($_POST['province'] ?? 'Thanh Hóa');
+        $cart = $this->getCheckoutCart();
+        $subtotal = 0;
+        foreach ($cart as $item) {
+            $subtotal += (float)$item['price'] * (int)$item['quantity'];
+        }
+
+        $shippingInfo = ShippingService::calculateFee($province, $subtotal);
+        $shipping = (float)$shippingInfo['fee'];
+        $_SESSION['shipping_fee'] = $shipping;
+        $_SESSION['shipping_province'] = $province;
+
+        // Nếu đang áp dụng coupon, kiểm tra lại (đặc biệt mã FREESHIP)
+        $discount = (float)($_SESSION['discount_amount'] ?? 0);
+        $appliedCoupon = $_SESSION['applied_coupon'] ?? null;
+        if (!empty($appliedCoupon['code'])) {
+            $couponModel = new Coupon();
+            $currUser = $_SESSION['user'] ?? $_SESSION['admin_user'] ?? null;
+            $chkUid = !empty($currUser['id']) ? (int)$currUser['id'] : null;
+            $recheck = $couponModel->checkAndCalculate($appliedCoupon['code'], $subtotal, $chkUid, array_values($cart), $currUser['email'] ?? null, $currUser['phone'] ?? null);
+            if (!empty($recheck['valid'])) {
+                $discount = (float)$recheck['discount'];
+                $_SESSION['discount_amount'] = $discount;
+                $_SESSION['applied_coupon'] = $recheck['coupon'];
+            } else {
+                unset($_SESSION['applied_coupon'], $_SESSION['discount_amount'], $_SESSION['coupon_code']);
+                $discount = 0;
+                $appliedCoupon = null;
+            }
+        }
+
+        // Lấy lại danh sách coupon khả dụng với mức phí ship mới
+        $couponModel = new Coupon();
+        $currUser = $_SESSION['user'] ?? $_SESSION['admin_user'] ?? null;
+        $availableCoupons = $couponModel->getAvailableCoupons($subtotal, $currUser['id'] ?? null, $cart, $currUser['email'] ?? null, $currUser['phone'] ?? null);
+
+        $finalTotal = max(0, $subtotal - $discount + $shipping);
+
+        echo json_encode([
+            'success' => true,
+            'province' => $province,
+            'shipping' => $shipping,
+            'shipping_formatted' => $shippingInfo['fee_formatted'],
+            'carrier' => $shippingInfo['carrier'],
+            'delivery_time' => $shippingInfo['delivery_time'],
+            'region_name' => $shippingInfo['region_name'],
+            'discount' => $discount,
+            'discount_formatted' => number_format($discount, 0, ',', '.') . 'đ',
+            'subtotal' => $subtotal,
+            'subtotal_formatted' => number_format($subtotal, 0, ',', '.') . 'đ',
+            'final_total' => $finalTotal,
+            'final_total_formatted' => number_format($finalTotal, 0, ',', '.') . 'đ',
+            'applied_coupon' => $appliedCoupon,
+            'available_coupons' => $availableCoupons
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     public function process(): void {
@@ -344,7 +425,17 @@ class CheckoutController extends BaseController {
                 return;
             }
         }
-        $shipping = 0; // Phí vận chuyển mặc định: Miễn phí (0đ)
+        $province = trim($_POST['customer_province'] ?? ($_SESSION['shipping_province'] ?? 'Thanh Hóa'));
+        require_once __DIR__ . '/../models/ShippingService.php';
+        $shippingInfo = ShippingService::calculateFee($province, $subtotal);
+        $shipping = (float)$shippingInfo['fee'];
+        $_SESSION['shipping_fee'] = $shipping;
+        $_SESSION['shipping_province'] = $province;
+
+        if (!empty($province) && stripos($address, $province) === false) {
+            $address .= ', ' . $province;
+        }
+
         $finalTotal = max(0, $subtotal - $discount + $shipping);
 
         if (!empty($_SESSION['applied_coupon']['code'])) {
@@ -383,6 +474,7 @@ class CheckoutController extends BaseController {
             'discount_amount' => $discount,
             'coupon_code' => $_SESSION['applied_coupon']['code'] ?? null,
             'shipping_fee' => $shipping,
+            'shipping_carrier' => $shippingInfo['carrier'],
             'final_amount' => $finalTotal,
             'payment_method' => $paymentMethod,
             'payment_status' => 'pending'
