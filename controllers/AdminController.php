@@ -1787,10 +1787,10 @@ class AdminController extends BaseController {
                 return;
             }
 
-            // [MÁY TRẠNG THÁI 1 CHIỀU - STATE MACHINE] Ràng buộc nghiêm ngặt thứ tự chuyển trạng thái đơn hàng
+            // [MÁY TRẠNG THÁI 1 CHIỀU - STATE MACHINE] Ràng buộc nghiêm ngặt thứ tự chuyển trạng thái đơn hàng (Hỗ trợ Admin chọn Hoàn thành để test trực tiếp trên localhost)
             $allowedTransitions = [
-                'pending' => ['pending', 'confirmed', 'cancelled'],
-                'confirmed' => ['confirmed', 'shipping', 'cancelled'],
+                'pending' => ['pending', 'confirmed', 'completed', 'cancelled'],
+                'confirmed' => ['confirmed', 'shipping', 'completed', 'cancelled'],
                 'shipping' => ['shipping', 'completed'],
                 'completed' => ['completed'], // Khóa cứng hoàn toàn
                 'return_requested' => ['return_requested', 'returned', 'completed'],
