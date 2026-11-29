@@ -233,6 +233,20 @@ class ProductController extends BaseController {
         $reviewStats = $reviewModel->getStats((int)$product['id']);
         $currentUser = $_SESSION['user'] ?? $_SESSION['admin_user'] ?? null;
 
+        // Lấy danh sách mã khuyến mại áp dụng cho sản phẩm này (Mã tất cả, mã danh mục, mã riêng sản phẩm)
+        require_once __DIR__ . '/../models/Coupon.php';
+        $couponModel = new Coupon();
+        $currUserId = !empty($currentUser['id']) ? (int)$currentUser['id'] : null;
+        $currEmail = !empty($currentUser['email']) ? (string)$currentUser['email'] : null;
+        $currPhone = !empty($currentUser['phone']) ? (string)$currentUser['phone'] : null;
+        $productCoupons = $couponModel->getCouponsForProduct(
+            (int)$product['id'],
+            !empty($product['category_id']) ? (int)$product['category_id'] : null,
+            $currUserId,
+            $currEmail,
+            $currPhone
+        );
+
         $this->render('product/detail', [
             'pageTitle' => $product['name'] . ' - NEXVORA',
             'product' => $product,
@@ -240,7 +254,8 @@ class ProductController extends BaseController {
             'relatedProducts' => $relatedProducts,
             'reviews' => $reviews,
             'reviewStats' => $reviewStats,
-            'currentUser' => $currentUser
+            'currentUser' => $currentUser,
+            'productCoupons' => $productCoupons
         ]);
     }
 
