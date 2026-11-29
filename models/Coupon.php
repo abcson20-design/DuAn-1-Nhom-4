@@ -110,6 +110,10 @@ class Coupon extends BaseModel {
 
     /**
      * Lấy danh sách các mã khuyến mại có thể sử dụng (hợp lệ cho khách chọn)
+     * Quy tắc chuẩn:
+     * - Mã khuyến mại 'all': Hiển thị ở tất cả khi mua sản phẩm
+     * - Mã 'category': Chỉ hiển thị khi khách chọn/mua sản phẩm thuộc danh mục đó
+     * - Mã 'product': Chỉ hiển thị khi khách hàng mua đúng sản phẩm đó
      * Tự động xóa (loại bỏ) các mã mà khách hàng đã từng dùng cho 1 đơn hàng trước đó
      */
     public function getAvailableCoupons(float $orderAmount = 0, ?int $userId = null, array $cartItems = [], ?string $email = null, ?string $phone = null): array {
@@ -130,6 +134,52 @@ class Coupon extends BaseModel {
         $list = $stmt->fetchAll();
         $availableList = [];
 
+        // Trích xuất danh sách ID sản phẩm và ID danh mục có trong giỏ hàng
+        $cartProductIds = [];
+        $cartCategoryIds = [];
+        if (!empty($cartItems)) {
+            require_once __DIR__ . '/Product.php';
+            $productModel = new Product();
+            foreach ($cartItems as $item) {
+                // Nếu sản phẩm bị uncheck (không chọn mua) thì không tính vào phạm vi áp dụng mã
+                if (isset($item['selected']) && empty($item['selected'])) {
+                    continue;
+                }
+                $pId = (int)($item['id'] ?? $item['product_id'] ?? 0);
+                if ($pId > 0) {
+                    $cartProductIds[] = $pId;
+                    if (!empty($item['category_id'])) {
+                        $cartCategoryIds[] = (int)$item['category_id'];
+                    } else {
+                        $prod = $productModel->getById($pId);
+                        if ($prod && !empty($prod['category_id'])) {
+                            $cartCategoryIds[] = (int)$prod['category_id'];
+                        }
+                    }
+                }
+            }
+
+            // Nếu toàn bộ sản phẩm trong giỏ bị uncheck, fallback quét toàn bộ giỏ
+            if (empty($cartProductIds)) {
+                foreach ($cartItems as $item) {
+                    $pId = (int)($item['id'] ?? $item['product_id'] ?? 0);
+                    if ($pId > 0) {
+                        $cartProductIds[] = $pId;
+                        if (!empty($item['category_id'])) {
+                            $cartCategoryIds[] = (int)$item['category_id'];
+                        } else {
+                            $prod = $productModel->getById($pId);
+                            if ($prod && !empty($prod['category_id'])) {
+                                $cartCategoryIds[] = (int)$prod['category_id'];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $cartProductIds = array_unique($cartProductIds);
+        $cartCategoryIds = array_unique($cartCategoryIds);
+
         foreach ($list as $c) {
             $alreadyUsed = false;
             if (($userId !== null && $userId > 0) || !empty($email) || !empty($phone)) {
@@ -141,6 +191,25 @@ class Coupon extends BaseModel {
                 continue;
             }
 
+            $scope = $c['apply_scope'] ?? 'all';
+
+            // QUY TẮC HIỂN THỊ CHUẨN:
+            // 1. Mã của danh mục: Chỉ hiển thị khi khách chọn sản phẩm của danh mục đó
+            if ($scope === 'category') {
+                $catId = (int)($c['category_id'] ?? 0);
+                if (empty($cartCategoryIds) || !in_array($catId, $cartCategoryIds, true)) {
+                    continue; // Ẩn hoàn toàn vì giỏ hàng không có sản phẩm của danh mục này
+                }
+            }
+            // 2. Mã của sản phẩm: Chỉ hiển thị khi khách hàng mua đúng sản phẩm đó
+            elseif ($scope === 'product') {
+                $prodId = (int)($c['product_id'] ?? 0);
+                if (empty($cartProductIds) || !in_array($prodId, $cartProductIds, true)) {
+                    continue; // Ẩn hoàn toàn vì giỏ hàng không có đúng sản phẩm này
+                }
+            }
+            // 3. Mã 'all': Tự động hiển thị ở tất cả khi mua sản phẩm
+
             // Kiểm tra tính hợp lệ và ước tính mức giảm
             $check = $this->checkAndCalculate($c['code'], $orderAmount, $userId, $cartItems, $email, $phone);
             $c['already_used'] = false;
@@ -149,7 +218,6 @@ class Coupon extends BaseModel {
             $c['estimated_discount'] = $check['discount'] ?? 0;
 
             // Tạo nhãn phạm vi áp dụng
-            $scope = $c['apply_scope'] ?? 'all';
             if ($scope === 'category') {
                 $c['scope_text'] = 'Chỉ áp dụng cho danh mục: ' . ($c['category_name'] ?? 'Danh mục riêng');
             } elseif ($scope === 'product') {
@@ -162,6 +230,70 @@ class Coupon extends BaseModel {
         }
 
         return $availableList;
+    }
+
+    /**
+     * Lấy danh sách mã khuyến mại áp dụng cho một sản phẩm cụ thể (Hiển thị tại trang Chi tiết sản phẩm)
+     * - Mã 'all': Hiển thị ở tất cả sản phẩm
+     * - Mã 'category': Hiển thị khi xem sản phẩm thuộc danh mục đó
+     * - Mã 'product': Hiển thị khi xem đúng sản phẩm đó
+     */
+    public function getCouponsForProduct(int $productId, ?int $categoryId = null, ?int $userId = null, ?string $email = null, ?string $phone = null): array {
+        $catCondition = ($categoryId !== null && $categoryId > 0) ? "OR (c.apply_scope = 'category' AND c.category_id = " . (int)$categoryId . ")" : "";
+        $sql = "
+            SELECT c.*, 
+                   cat.name as category_name, 
+                   p.name as product_name
+            FROM coupons c
+            LEFT JOIN categories cat ON c.category_id = cat.id
+            LEFT JOIN products p ON c.product_id = p.id
+            WHERE c.deleted_at IS NULL 
+              AND c.status = 'active' 
+              AND (c.start_date IS NULL OR c.start_date <= NOW())
+              AND (c.end_date IS NULL OR c.end_date >= NOW()) 
+              AND c.quantity > 0
+              AND (
+                  c.apply_scope = 'all' 
+                  {$catCondition}
+                  OR (c.apply_scope = 'product' AND c.product_id = " . (int)$productId . ")
+              )
+            ORDER BY 
+                CASE 
+                    WHEN c.apply_scope = 'product' THEN 1
+                    WHEN c.apply_scope = 'category' THEN 2
+                    ELSE 3
+                END ASC,
+                c.min_order_amount ASC, 
+                c.id DESC
+        ";
+        $list = $this->db->query($sql)->fetchAll();
+        $result = [];
+
+        foreach ($list as $c) {
+            $alreadyUsed = false;
+            if (($userId !== null && $userId > 0) || !empty($email) || !empty($phone)) {
+                $alreadyUsed = $this->hasUserUsedCoupon($c['code'], $userId, $email, $phone);
+            }
+            if ($alreadyUsed) {
+                continue;
+            }
+
+            $scope = $c['apply_scope'] ?? 'all';
+            if ($scope === 'category') {
+                $c['scope_badge'] = 'Danh mục ' . ($c['category_name'] ?? '');
+                $c['scope_type'] = 'category';
+            } elseif ($scope === 'product') {
+                $c['scope_badge'] = 'Dành riêng cho SP này';
+                $c['scope_type'] = 'product';
+            } else {
+                $c['scope_badge'] = 'Tất cả sản phẩm';
+                $c['scope_type'] = 'all';
+            }
+
+            $result[] = $c;
+        }
+
+        return $result;
     }
 
     /**

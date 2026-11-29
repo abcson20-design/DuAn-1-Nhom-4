@@ -205,49 +205,6 @@
                     </tbody>
                 </table>
             </div>
-
-            <!-- Khối Voucher Khuyến Mại kiểu Shopee (Chọn từ danh sách hoặc nhập tay) -->
-            <div class="p-4 bg-slate-950/70 border-t border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                        <i class="fa-solid fa-ticket text-sm"></i>
-                    </span>
-                    <div>
-                        <span class="text-xs font-bold text-white block">Shopee Voucher / Mã Giảm Giá NEXVORA</span>
-                        <span class="text-[11px] text-slate-400">Chọn mã ưu đãi có sẵn bên dưới hoặc gõ trực tiếp mã của bạn</span>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-                    <!-- 1. Select Option Chọn Mã Sẵn (Theo yêu cầu) -->
-                    <div class="relative">
-                        <select id="cartCouponSelect" onchange="onSelectCouponDropdown(this.value)" class="w-full sm:w-auto text-xs py-2.5 px-3 rounded-xl border border-amber-500/40 bg-slate-900 text-amber-300 font-semibold focus:outline-none focus:border-amber-400 cursor-pointer shadow-sm">
-                            <option value="">🎁 -- Chọn mã giảm giá có sẵn (<?= count($availableCoupons ?? []) ?> mã) --</option>
-                            <?php if (!empty($availableCoupons)): ?>
-                                <?php foreach ($availableCoupons as $ac): ?>
-                                    <option value="<?= htmlspecialchars($ac['code']) ?>" <?= (!empty($couponCode) && $couponCode === $ac['code']) ? 'selected' : '' ?>>
-                                        🎟️ <?= htmlspecialchars($ac['code']) ?>: Giảm <?= $ac['discount_type'] === 'percent' ? $ac['discount_value'].'%' : number_format($ac['discount_value'], 0, ',', '.').'đ' ?> - <?= htmlspecialchars($ac['title']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </select>
-                    </div>
-
-                    <!-- 2. Nhập tay nếu có mã riêng -->
-                    <div class="flex items-center gap-2">
-                        <input type="text" 
-                               id="cartCouponInput" 
-                               value="<?= htmlspecialchars($couponCode ?? '') ?>" 
-                               placeholder="Mã voucher..." 
-                               class="w-full sm:w-32 text-xs p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white uppercase focus:outline-none focus:border-cyan-400 font-mono">
-                        <button type="button" 
-                                onclick="cartApplyCoupon()" 
-                                class="bg-gradient-to-r from-primary-600 to-cyan-500 hover:from-primary-500 hover:to-cyan-400 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-md shadow-primary-500/20 whitespace-nowrap">
-                            Áp dụng
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- THANH THANH TOÁN CỐ ĐỊNH PHÍA DƯỚI CHUẨN SHOPEE (Sticky Checkout Bar) -->
@@ -506,12 +463,11 @@ async function cartDeleteItem(key) {
         text: 'Bạn có chắc chắn muốn bỏ sản phẩm này khỏi giỏ hàng?',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#e11d48',
-        cancelButtonColor: '#334155',
-        confirmButtonText: 'Đồng ý xóa',
+        confirmButtonText: '<i class="fa-solid fa-trash-can mr-1.5"></i> Đồng ý xóa',
         cancelButtonText: 'Giữ lại',
-        background: '#0f172a',
-        color: '#fff'
+        customClass: {
+            confirmButton: 'btn-danger'
+        }
     });
 
     if (result.isConfirmed) {
@@ -573,12 +529,11 @@ async function cartDeleteSelected() {
         text: `Bạn có chắc muốn xóa ${checkedBoxes.length} sản phẩm đang được tick chọn?`,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#e11d48',
-        cancelButtonColor: '#334155',
-        confirmButtonText: 'Đồng ý xóa',
+        confirmButtonText: '<i class="fa-solid fa-trash-can mr-1.5"></i> Đồng ý xóa',
         cancelButtonText: 'Hủy',
-        background: '#0f172a',
-        color: '#fff'
+        customClass: {
+            confirmButton: 'btn-danger'
+        }
     });
 
     if (result.isConfirmed) {
@@ -618,12 +573,11 @@ async function cartClearAll() {
         text: 'Toàn bộ sản phẩm trong giỏ hàng sẽ bị xóa!',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#e11d48',
-        cancelButtonColor: '#334155',
-        confirmButtonText: 'Xóa tất cả',
-        cancelButtonText: 'Hủy',
-        background: '#0f172a',
-        color: '#fff'
+        confirmButtonText: '<i class="fa-solid fa-trash-can mr-1.5"></i> Xóa tất cả',
+        cancelButtonText: 'Giữ lại',
+        customClass: {
+            confirmButton: 'btn-danger'
+        }
     });
 
     if (result.isConfirmed) {
@@ -773,6 +727,22 @@ function updateCartUI(data) {
     const bottomCb = document.getElementById('checkSelectAllBottom');
     if (headerCb) headerCb.checked = data.all_selected;
     if (bottomCb) bottomCb.checked = data.all_selected;
+
+    // Cập nhật danh sách mã giảm giá có sẵn (tự động theo sản phẩm và danh mục được chọn)
+    if (data.available_coupons && Array.isArray(data.available_coupons)) {
+        const select = document.getElementById('cartCouponSelect');
+        if (select) {
+            const currentVal = select.value || (data.coupon_code || '');
+            let optionsHtml = `<option value="">🎁 -- Chọn mã giảm giá có sẵn (${data.available_coupons.length} mã) --</option>`;
+            data.available_coupons.forEach(ac => {
+                const isSelected = (currentVal === ac.code);
+                const discStr = ac.discount_type === 'percent' ? ac.discount_value + '%' : new Intl.NumberFormat('vi-VN').format(ac.discount_value) + 'đ';
+                const scopeText = ac.scope_text ? ` (${ac.scope_text})` : '';
+                optionsHtml += `<option value="${ac.code}" ${isSelected ? 'selected' : ''}>🎟️ ${ac.code}: Giảm ${discStr} - ${ac.title}${scopeText}</option>`;
+            });
+            select.innerHTML = optionsHtml;
+        }
+    }
 }
 
 // =========================================================================

@@ -359,6 +359,55 @@ if (!empty($customGallery) && is_array($customGallery)) {
                 <?php endif; ?>
             </div>
 
+            <!-- KHỐI MÃ KHUYẾN MẠI DÀNH CHO SẢN PHẨM NÀY (CHUẨN SHOPEE) -->
+            <?php if (!empty($productCoupons)): ?>
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-950/90 via-slate-900/80 to-slate-950/90 border border-amber-500/30 shadow-lg shadow-amber-500/5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xs">
+                                <i class="fa-solid fa-ticket"></i>
+                            </span>
+                            <span class="text-xs font-bold text-white uppercase tracking-wider">Mã Giảm Giá Áp Dụng Cho Sản Phẩm Này</span>
+                        </div>
+                        <span class="text-[11px] text-amber-300/80 font-medium"><?= count($productCoupons) ?> mã ưu đãi</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <?php foreach ($productCoupons as $pCoupon): 
+                            $isProdScope = ($pCoupon['scope_type'] ?? '') === 'product';
+                            $isCatScope = ($pCoupon['scope_type'] ?? '') === 'category';
+                            $badgeColor = $isProdScope ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : ($isCatScope ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40');
+                            $discText = $pCoupon['discount_type'] === 'percent' ? ('Giảm ' . (int)$pCoupon['discount_value'] . '%') : ('Giảm ' . number_format($pCoupon['discount_value'], 0, ',', '.') . 'đ');
+                        ?>
+                            <div class="relative bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 hover:border-amber-400/60 rounded-xl p-2.5 transition-all duration-200 flex items-center justify-between gap-2 shadow-sm group cursor-pointer" onclick="copyProductCoupon('<?= htmlspecialchars($pCoupon['code']) ?>', '<?= htmlspecialchars($pCoupon['title']) ?>')">
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-mono font-black text-xs text-amber-300 bg-slate-950 px-2 py-0.5 rounded border border-amber-500/30 tracking-wider">
+                                            <?= htmlspecialchars($pCoupon['code']) ?>
+                                        </span>
+                                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border <?= $badgeColor ?>">
+                                            <i class="fa-solid fa-crosshairs text-[8px] mr-0.5"></i><?= htmlspecialchars($pCoupon['scope_badge']) ?>
+                                        </span>
+                                    </div>
+                                    <div class="text-[11px] font-bold text-white truncate" title="<?= htmlspecialchars($pCoupon['title']) ?>">
+                                        <?= $discText ?> - <?= htmlspecialchars($pCoupon['title']) ?>
+                                    </div>
+                                    <div class="text-[10px] text-slate-400">
+                                        Đơn tối thiểu: <span class="text-slate-300 font-semibold"><?= number_format($pCoupon['min_order_amount'], 0, ',', '.') ?>đ</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm flex items-center gap-1">
+                                    <i class="fa-regular fa-copy"></i> Lưu mã
+                                </button>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="text-[10px] text-slate-400 italic flex items-center gap-1">
+                        <i class="fa-solid fa-circle-info text-amber-400/80 text-[10px]"></i> Bấm vào mã để sao chép. Mã sẽ tự động được kiểm tra và áp dụng khi bạn vào giỏ hàng & thanh toán.
+                    </p>
+                </div>
+            <?php endif; ?>
+
             <!-- Add to Cart Form -->
             <?php
             // Lấy danh sách màu sắc của sản phẩm
@@ -1493,4 +1542,44 @@ setInterval(async () => {
         }
     } catch (e) {}
 }, 2500);
+
+// Sao chép mã khuyến mại hiển thị trên trang chi tiết sản phẩm
+function copyProductCoupon(code, title) {
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+            showCouponToast(code, title);
+        }).catch(() => {
+            fallbackCopy(code, title);
+        });
+    } else {
+        fallbackCopy(code, title);
+    }
+}
+function fallbackCopy(code, title) {
+    const input = document.createElement('input');
+    input.value = code;
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand('copy');
+    document.body.removeChild(input);
+    showCouponToast(code, title);
+}
+function showCouponToast(code, title) {
+    if (window.Swal) {
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: `Đã lưu mã: ${code}`,
+            text: title || 'Mã đã được sao chép, bạn có thể áp dụng khi thanh toán!',
+            showConfirmButton: false,
+            timer: 2500,
+            background: '#0f172a',
+            color: '#f8fafc'
+        });
+    } else {
+        alert(`Đã sao chép mã ${code}!`);
+    }
+}
 </script>

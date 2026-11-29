@@ -57,6 +57,20 @@
                 <?php endif; ?>
             </div>
 
+            <!-- Phí vận chuyển & Giảm giá -->
+            <div class="pt-2 border-t border-slate-800 space-y-1 text-xs">
+                <?php if (!empty($order['discount_amount']) && $order['discount_amount'] > 0): ?>
+                    <div class="flex justify-between text-emerald-400 font-bold">
+                        <span>Giảm giá (Voucher):</span>
+                        <span>-<?= number_format($order['discount_amount'], 0, ',', '.') ?>đ</span>
+                    </div>
+                <?php endif; ?>
+                <div class="flex justify-between text-slate-400">
+                    <span>Phí vận chuyển (<?= htmlspecialchars($order['shipping_carrier'] ?? 'Shopee Xpress') ?>):</span>
+                    <span class="text-slate-200 font-semibold"><?= !empty($order['shipping_fee']) ? number_format($order['shipping_fee'], 0, ',', '.') . 'đ' : '<span class="text-emerald-400 font-bold">Miễn phí (0đ)</span>' ?></span>
+                </div>
+            </div>
+
             <!-- Total -->
             <div class="pt-3 border-t border-slate-800 flex justify-between items-baseline">
                 <span class="text-xs font-bold text-white uppercase">Tổng thanh toán:</span>

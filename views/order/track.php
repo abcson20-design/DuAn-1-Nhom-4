@@ -143,7 +143,7 @@
                         <?php endif; ?>
 
                         <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
-                            <span class="text-xs text-slate-400">Tổng thanh toán: <strong class="text-cyan-400 font-bold text-sm"><?= number_format($ord['final_amount'], 0, ',', '.') ?>đ</strong></span>
+                            <span class="text-xs text-slate-400">Phí ship: <strong class="text-slate-200"><?= !empty($ord['shipping_fee']) ? number_format($ord['shipping_fee'], 0, ',', '.') . 'đ' : '0đ' ?></strong> | Tổng thanh toán: <strong class="text-cyan-400 font-bold text-sm"><?= number_format($ord['final_amount'], 0, ',', '.') ?>đ</strong></span>
                             <div class="flex items-center gap-2">
                                 <?php if (in_array($ord['order_status'], ['pending', 'confirmed'])): ?>
                                     <button type="button" 
