@@ -1855,6 +1855,25 @@ class AdminController extends BaseController {
             }
 
             $orderModel->updateOrderStatus($id, $orderStatus, $finalPayStatus);
+
+            // Cập nhật thông tin đơn vị vận chuyển & người giao hàng (nếu có gửi kèm)
+            $shippingCarrier = trim((string)($_POST['shipping_carrier'] ?? ''));
+            $trackingCode = trim((string)($_POST['tracking_code'] ?? ''));
+            $shipperName = trim((string)($_POST['shipper_name'] ?? ''));
+            $shipperPhone = trim((string)($_POST['shipper_phone'] ?? ''));
+
+            if (!empty($shippingCarrier) || !empty($trackingCode) || !empty($shipperName) || !empty($shipperPhone)) {
+                $shipUpdate = [];
+                if (!empty($shippingCarrier)) $shipUpdate['shipping_carrier'] = $shippingCarrier;
+                if (!empty($trackingCode)) $shipUpdate['tracking_code'] = $trackingCode;
+                if (!empty($shipperName)) $shipUpdate['shipper_name'] = $shipperName;
+                if (!empty($shipperPhone)) $shipUpdate['shipper_phone'] = $shipperPhone;
+                if ($orderStatus === 'shipping' && empty($curOrder['shipper_status'])) {
+                    $shipUpdate['shipper_status'] = 'delivering';
+                }
+                $orderModel->updateShippingInfo($id, $shipUpdate);
+            }
+
             if (!empty($_POST['note'])) {
                 $noteAppend = "\n" . trim((string)$_POST['note']);
                 $orderModel->getDb()->prepare("UPDATE orders SET notes = CONCAT(IFNULL(notes, ''), ?) WHERE id = ?")->execute([$noteAppend, $id]);

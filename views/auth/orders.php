@@ -176,6 +176,43 @@
                         </div>
                     </div>
 
+                    <!-- Khối hiển thị bên vận chuyển & Shipper khi đơn đang giao hoặc đã hoàn thành -->
+                    <?php if (in_array($order['order_status'], ['shipping', 'completed'])): ?>
+                        <div class="p-3.5 bg-indigo-950/40 border border-indigo-500/30 rounded-2xl text-xs space-y-2 text-indigo-200">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-500/20 pb-2">
+                                <div class="flex items-center gap-2 font-bold text-indigo-300">
+                                    <i class="fa-solid fa-truck-fast text-cyan-400"></i>
+                                    <span>Đơn vị vận chuyển: <strong class="text-white"><?= htmlspecialchars($order['shipping_carrier'] ?: 'NEXVORA Express') ?></strong></span>
+                                </div>
+                                <div class="text-[11px] text-slate-300">
+                                    Mã vận đơn: <span class="font-mono text-cyan-300 font-bold"><?= htmlspecialchars($order['tracking_code'] ?: ('NEX-' . $order['order_code'])) ?></span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                                <div class="flex items-center gap-2 text-slate-300">
+                                    <i class="fa-solid fa-person-biking text-emerald-400"></i>
+                                    <span>Người giao hàng: <strong class="text-white"><?= htmlspecialchars($order['shipper_name'] ?: 'Nhân viên giao vận NEXVORA') ?></strong></span>
+                                    <?php if (!empty($order['shipper_phone'])): ?>
+                                        <a href="tel:<?= htmlspecialchars($order['shipper_phone']) ?>" class="text-cyan-400 hover:underline font-bold ml-1">
+                                            <i class="fa-solid fa-phone text-[10px]"></i> <?= htmlspecialchars($order['shipper_phone']) ?>
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <?php if ($order['order_status'] === 'shipping'): ?>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800/80 font-bold">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span> Shipper đang giao đến bạn
+                                        </span>
+                                    <?php elseif ($order['order_status'] === 'completed'): ?>
+                                        <span class="inline-flex items-center gap-1 text-emerald-400 font-bold">
+                                            <i class="fa-solid fa-circle-check"></i> Đã giao thành công
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Khối thông tin chi tiết nếu đơn ĐÃ HỦY -->
                     <?php if ($order['order_status'] === 'cancelled'): ?>
                         <div class="p-3.5 bg-rose-950/40 border border-rose-500/30 rounded-2xl text-xs space-y-1.5 text-rose-300">
@@ -317,6 +354,15 @@
                                 <span class="text-[11px] text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-800/80 px-3 py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap">
                                     <i class="fa-solid fa-circle-check"></i> Đơn Đã Hoàn Thành
                                 </span>
+
+                                <!-- Nút Đánh Giá & Nhận Xét Đơn Hàng Về Admin (Chuẩn Shopee) -->
+                                <button type="button" 
+                                        onclick="openOrderFeedbackModal('<?= htmlspecialchars($order['order_code']) ?>', '<?= (int)($order['order_rating'] ?? 5) ?>', '<?= htmlspecialchars(addslashes($order['order_feedback'] ?? '')) ?>')"
+                                        class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white border border-amber-500/40 text-xs font-bold py-2.5 px-3.5 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap shadow-sm"
+                                        title="Gửi đánh giá nhận xét về đơn hàng cho Admin">
+                                    <i class="fa-solid fa-star text-amber-400"></i> 
+                                    <span><?= !empty($order['order_feedback']) ? 'Xem/Sửa Đánh Giá' : 'Đánh Giá Đơn Hàng' ?></span>
+                                </button>
                             <?php endif; ?>
 
                             <!-- Nút Yêu Cầu Trả Hàng & Hoàn Tiền (Theo chính sách: ĐT 6 tháng, Tai nghe Bluetooth 7 ngày, Phụ kiện khác khi xem hàng) -->
@@ -899,5 +945,100 @@ function toggleReturnCustomReason(val) {
         </form>
     </div>
 </div>
+
+<!-- POPUP MODAL ĐÁNH GIÁ ĐƠN HÀNG GỬI VỀ ADMIN (CHUẨN SHOPEE) -->
+<div id="orderFeedbackModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="bg-slate-900 border border-amber-500/30 w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl relative space-y-5 animate-scaleUp">
+        <button type="button" onclick="closeOrderFeedbackModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white transition text-lg">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <span>Đánh Giá Dịch Vụ Đơn Hàng</span>
+                    <span id="feedbackModalOrderCode" class="font-mono text-cyan-400 text-xs bg-slate-800 px-2 py-0.5 rounded-md"></span>
+                </h3>
+                <p class="text-[11px] text-slate-400">Gửi nhận xét đánh giá chất lượng sản phẩm và thái độ phục vụ cho Admin</p>
+            </div>
+        </div>
+
+        <form action="<?= BASE_URL ?>index.php?url=order/feedback" method="POST" class="space-y-4">
+            <?= Csrf::field() ?>
+            <input type="hidden" name="order_code" id="feedbackModalOrderCodeInput" value="">
+
+            <!-- Chọn số sao (Rating 1 - 5 sao) -->
+            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-center space-y-2">
+                <span class="text-xs font-bold text-slate-300 block">Chất lượng dịch vụ & Sản phẩm</span>
+                <div class="flex items-center justify-center gap-2 text-2xl text-amber-400 cursor-pointer" id="starRatingContainer">
+                    <i class="fa-solid fa-star hover:scale-110 transition cursor-pointer" data-val="1" onclick="setFeedbackRating(1)"></i>
+                    <i class="fa-solid fa-star hover:scale-110 transition cursor-pointer" data-val="2" onclick="setFeedbackRating(2)"></i>
+                    <i class="fa-solid fa-star hover:scale-110 transition cursor-pointer" data-val="3" onclick="setFeedbackRating(3)"></i>
+                    <i class="fa-solid fa-star hover:scale-110 transition cursor-pointer" data-val="4" onclick="setFeedbackRating(4)"></i>
+                    <i class="fa-solid fa-star hover:scale-110 transition cursor-pointer" data-val="5" onclick="setFeedbackRating(5)"></i>
+                </div>
+                <input type="hidden" name="rating" id="feedbackRatingInput" value="5">
+                <span id="feedbackRatingText" class="text-[11px] font-bold text-amber-400 block">5 sao - Cực kỳ hài lòng</span>
+            </div>
+
+            <!-- Nội dung nhận xét -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-300">
+                    Nội dung nhận xét / đóng góp ý kiến:
+                </label>
+                <textarea name="feedback" id="feedbackModalTextInput" rows="3" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm, đóng gói, tốc độ giao hàng của shipper..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-400" required></textarea>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeOrderFeedbackModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">
+                    Đóng
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Gửi Đánh Giá Cho Admin</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openOrderFeedbackModal(orderCode, currentRating, currentFeedback) {
+    document.getElementById('feedbackModalOrderCode').textContent = '#' + orderCode;
+    document.getElementById('feedbackModalOrderCodeInput').value = orderCode;
+    document.getElementById('feedbackModalTextInput').value = currentFeedback || '';
+    setFeedbackRating(currentRating || 5);
+    document.getElementById('orderFeedbackModal').classList.remove('hidden');
+}
+
+function closeOrderFeedbackModal() {
+    document.getElementById('orderFeedbackModal').classList.add('hidden');
+}
+
+function setFeedbackRating(stars) {
+    document.getElementById('feedbackRatingInput').value = stars;
+    const labels = {
+        1: '1 sao - Rất tệ / Không hài lòng',
+        2: '2 sao - Chưa hài lòng',
+        3: '3 sao - Bình thường',
+        4: '4 sao - Tốt / Hài lòng',
+        5: '5 sao - Cực kỳ hài lòng'
+    };
+    document.getElementById('feedbackRatingText').textContent = labels[stars] || (stars + ' sao');
+    
+    const starIcons = document.querySelectorAll('#starRatingContainer i');
+    starIcons.forEach(icon => {
+        const val = parseInt(icon.getAttribute('data-val'));
+        if (val <= stars) {
+            icon.className = 'fa-solid fa-star hover:scale-110 transition cursor-pointer text-amber-400';
+        } else {
+            icon.className = 'fa-regular fa-star hover:scale-110 transition cursor-pointer text-slate-600';
+        }
+    });
+}
+</script>
 
 <?php /* [SỬA LỖI] Đã xóa khối timelineModal + script bị dán lặp 2 lần (gây lỗi JS: Identifier 'clientOrderCodes' has already been declared) */ ?>

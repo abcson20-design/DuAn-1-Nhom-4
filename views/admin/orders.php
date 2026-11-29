@@ -381,6 +381,24 @@
                                                         <i class="fa-solid fa-circle-xmark mr-0.5"></i> <?= in_array($ord['order_status'], ['return_requested', 'returned'], true) ? 'Trả hàng' : 'Hủy' ?>: <?= htmlspecialchars($ord['cancel_reason']) ?>
                                                     </div>
                                                 <?php endif; ?>
+                                                <?php if (!empty($ord['order_feedback'])): ?>
+                                                    <div class="mt-1 p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-300 max-w-[240px]">
+                                                        <div class="flex items-center gap-1 font-bold">
+                                                            <i class="fa-solid fa-star text-amber-400"></i>
+                                                            <span>Khách đánh giá: <?= (int)$ord['order_rating'] ?> sao</span>
+                                                        </div>
+                                                        <p class="truncate text-slate-300" title="<?= htmlspecialchars($ord['order_feedback']) ?>">"<?= htmlspecialchars($ord['order_feedback']) ?>"</p>
+                                                    </div>
+                                                <?php endif; ?>
+                                                <?php if (in_array($ord['order_status'], ['shipping', 'completed'])): ?>
+                                                    <div class="mt-1 text-[10px] text-indigo-300 flex items-center gap-1">
+                                                        <i class="fa-solid fa-truck text-[9px]"></i>
+                                                        <span><?= htmlspecialchars($ord['shipping_carrier'] ?: 'NEXVORA Express') ?></span>
+                                                        <?php if (!empty($ord['shipper_name'])): ?>
+                                                            <span class="text-slate-400 font-mono">(<?= htmlspecialchars($ord['shipper_name']) ?>)</span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endif; ?>
                                                 <?php if (!empty($ord['refund_info'])): ?>
                                                     <div class="text-[10px] text-purple-300 mt-0.5 max-w-[220px] truncate" title="<?= htmlspecialchars($ord['refund_info']) ?>">
                                                         <i class="fa-solid fa-money-bill-transfer mr-0.5"></i> Hoàn tiền: <?= htmlspecialchars($ord['refund_info']) ?>
@@ -557,6 +575,14 @@
                                                             title="Xem chi tiết đơn hàng (Modal)">
                                                         <i class="fa-solid fa-eye text-xs"></i>
                                                     </button>
+
+                                                    <!-- Mở Cổng Shipper Giao Vận -->
+                                                    <a href="<?= BASE_URL ?>index.php?url=order/shipper&code=<?= urlencode($ord['order_code']) ?>" 
+                                                       target="_blank" 
+                                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-cyan-950/60 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-800/80 transition" 
+                                                       title="Mở cổng giao vận & Shipper">
+                                                        <i class="fa-solid fa-truck text-xs"></i>
+                                                    </a>
 
                                                     <!-- In Phiếu Giao Hàng Chuẩn Shopee -->
                                                     <button type="button" onclick="printShopeeInvoice('<?= htmlspecialchars($ord['order_code']) ?>')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-950/60 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-800/80 transition shadow-sm" title="In phiếu giao hàng chuẩn khổ A5 dán kiện hàng">
