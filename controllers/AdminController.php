@@ -1739,15 +1739,63 @@ class AdminController extends BaseController {
 
             $curStatus = $curOrder['order_status'];
 
+            // Ràng buộc bảo vệ: Đơn hàng ĐÃ HỦY (cancelled) hoặc ĐÃ HOÀN THÀNH (completed) thì hệ thống KHÓA CỨNG, không bên nào được phép chỉnh sửa trạng thái
+            if ($curStatus === 'completed' || $curStatus === 'cancelled') {
+                // NGOẠI LỆ DUY NHẤT: Đơn hủy nhưng khách đã thanh toán trước đó -> Cho phép Admin cập nhật "Đã hoàn tiền" (refunded)
+                if ($curStatus === 'cancelled' && $curOrder['payment_status'] === 'paid' && $paymentStatus === 'refunded') {
+                    $orderModel->updateOrderStatus($id, 'cancelled', 'refunded');
+                    $msg = 'Đã cập nhật trạng thái đơn #' . ($orderCode ?: $id) . ' sang "Đã hoàn tiền" thành công!';
+                    if ($isAjax) {
+                        $counts = [
+                            'all' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL")->fetchColumn(),
+                            'pending' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND order_status = 'pending'")->fetchColumn(),
+                            'confirmed' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND order_status = 'confirmed'")->fetchColumn(),
+                            'shipping' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND order_status = 'shipping'")->fetchColumn(),
+                            'completed' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND order_status = 'completed'")->fetchColumn(),
+                            'returned' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND order_status IN ('returned', 'return_requested')")->fetchColumn(),
+                            'cancelled' => (int)$orderModel->getDb()->query("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND order_status = 'cancelled'")->fetchColumn()
+                        ];
+                        if (!headers_sent()) {
+                            header('Content-Type: application/json; charset=utf-8');
+                        }
+                        echo json_encode([
+                            'success' => true,
+                            'message' => $msg,
+                            'order_status' => 'cancelled',
+                            'payment_status' => 'refunded',
+                            'counts' => $counts
+                        ]);
+                        exit;
+                    }
+                    $_SESSION['flash_order_msg'] = $msg;
+                    $this->redirect(BASE_URL . 'index.php?url=admin/orders');
+                    return;
+                }
+
+                $statusText = ($curStatus === 'completed') ? 'ĐÃ HOÀN THÀNH' : 'ĐÃ BỊ HỦY';
+                $errMsg = "Đơn hàng #" . ($curOrder['order_code'] ?? $id) . " {$statusText}! Hệ thống đã khóa cứng toàn diện, không thể chỉnh sửa hoặc thay đổi trạng thái đơn hàng này nữa.";
+                if ($isAjax) {
+                    if (!headers_sent()) {
+                        header('Content-Type: application/json; charset=utf-8');
+                        http_response_code(400);
+                    }
+                    echo json_encode(['success' => false, 'message' => $errMsg], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                $_SESSION['flash_order_err'] = $errMsg;
+                $this->redirect(BASE_URL . 'index.php?url=admin/orders');
+                return;
+            }
+
             // [MÁY TRẠNG THÁI 1 CHIỀU - STATE MACHINE] Ràng buộc nghiêm ngặt thứ tự chuyển trạng thái đơn hàng
             $allowedTransitions = [
                 'pending' => ['pending', 'confirmed', 'cancelled'],
                 'confirmed' => ['confirmed', 'shipping', 'cancelled'],
                 'shipping' => ['shipping', 'completed'],
-                'completed' => ['completed', 'return_requested', 'returned'],
+                'completed' => ['completed'], // Khóa cứng hoàn toàn
                 'return_requested' => ['return_requested', 'returned', 'completed'],
                 'returned' => ['returned'],
-                'cancelled' => ['cancelled']
+                'cancelled' => ['cancelled'] // Khóa cứng hoàn toàn
             ];
 
             if (!isset($allowedTransitions[$curStatus]) || !in_array($orderStatus, $allowedTransitions[$curStatus], true)) {

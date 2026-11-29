@@ -793,8 +793,12 @@ class Order extends BaseModel {
             return false;
         }
 
-        // Ràng buộc bảo vệ: Đơn đã hủy không thể cập nhật trừ khi đổi sang trạng thái khác
-        if ($curOrder['order_status'] === 'cancelled' && $status === 'cancelled') {
+        // Ràng buộc bảo vệ cấp dữ liệu: Đơn hàng ĐÃ HỦY (cancelled) hoặc ĐÃ HOÀN THÀNH (completed) thì hệ thống KHÓA CỨNG
+        // Ngoại lệ duy nhất: cập nhật sang refunded khi đơn hủy đã thanh toán
+        if ($curOrder['order_status'] === 'completed' && $status !== 'completed') {
+            return false;
+        }
+        if ($curOrder['order_status'] === 'cancelled' && $status !== 'cancelled') {
             return false;
         }
 

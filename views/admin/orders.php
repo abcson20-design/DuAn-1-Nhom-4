@@ -483,6 +483,22 @@
                                                             <span>Xem Chi Tiết</span>
                                                         </button>
                                                     </div>
+                                                <?php elseif ($ord['order_status'] === 'completed'): ?>
+                                                    <!-- Đơn đã hoàn thành: Khóa cứng hoàn toàn, không thể thay đổi trạng thái -->
+                                                    <div class="inline-flex items-center gap-2">
+                                                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/70 border border-emerald-800/80 text-emerald-300 font-bold text-xs" title="Đơn hàng đã hoàn thành thành công - Hệ thống đã khóa cứng, không thể thay đổi">
+                                                            <i class="fa-solid fa-lock text-emerald-400"></i>
+                                                            <span>Đã hoàn thành (Đã khóa)</span>
+                                                        </span>
+
+                                                        <button type="button" 
+                                                                onclick='openOrderDetailModal(<?= json_encode($ord, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)' 
+                                                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-xs rounded-xl shadow-md transition hover:scale-105 active:scale-95 whitespace-nowrap"
+                                                                title="Xem toàn bộ mặt hàng & thông tin đơn">
+                                                            <i class="fa-solid fa-eye text-xs"></i>
+                                                            <span>Xem Chi Tiết</span>
+                                                        </button>
+                                                    </div>
                                                 <?php else: ?>
                                                     <!-- Đơn bình thường: Chọn tự động lưu lập tức -->
                                                     <form action="<?= BASE_URL ?>index.php?url=admin/order-status" method="POST" class="inline-flex items-center gap-2 whitespace-nowrap auto-save-order-form" data-order-code="<?= htmlspecialchars($ord['order_code']) ?>" data-payment-method="<?= htmlspecialchars($ord['payment_method']) ?>">
