@@ -65,23 +65,93 @@
                             </div>
                             <p id="emailHelpText" class="text-[11px] text-slate-500 mt-1">Hệ thống gửi mã tra cứu tiến trình đơn hàng và biên lai điện tử tức thì qua email này.</p>
                         </div>
-                        <!-- Tỉnh / Thành phố tính cước phí vận chuyển theo khu vực -->
-                        <div class="sm:col-span-2 space-y-1.5" id="provinceSelectorContainer">
-                            <div class="flex items-center justify-between">
+                        <?php
+                        $curProv = $selectedProvince ?? 'Thanh Hóa';
+                        $curFee = (int)($shipping ?? 20000);
+                        $curCarrier = $shippingInfo['carrier'] ?? 'J&T Express Hỏa Tốc';
+                        $curDelivery = $shippingInfo['delivery_time'] ?? 'Trong ngày - 24h';
+                        $initialAddress = trim((string)($_POST['customer_address'] ?? ($currentUser['address'] ?? '')));
+                        ?>
+
+                        <!-- ĐỊA CHỈ NHẬN HÀNG CHI TIẾT (TỰ ĐỘNG TÍNH PHÍ VẬN CHUYỂN THEO ĐỊA CHỈ NÀY) -->
+                        <div class="sm:col-span-2 space-y-2">
+                            <div class="flex items-center justify-between mb-0.5">
                                 <label class="block text-xs font-semibold text-slate-300">
-                                    Tỉnh / Thành phố nhận hàng <span class="text-red-400">*</span>
+                                    Địa chỉ nhận hàng chi tiết <span class="text-red-400">*</span>
                                 </label>
-                                <span class="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
-                                    <i class="fa-solid fa-truck-fast"></i> Cước phí J&amp;T Express từ Thanh Hóa
+                                <span class="text-[10px] text-cyan-400 font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Tính cước J&amp;T theo địa chỉ
                                 </span>
                             </div>
+                            <div class="relative">
+                                <textarea name="customer_address" 
+                                          id="customerAddressInput" 
+                                          rows="2" 
+                                          placeholder="Nhập số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..." 
+                                          required 
+                                          oninput="onAddressInputChanged(this.value)"
+                                          class="w-full text-xs p-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 focus:border-cyan-400 transition resize-y"><?= htmlspecialchars($initialAddress) ?></textarea>
+                            </div>
 
-                            <?php
-                            $curProv = $selectedProvince ?? 'Thanh Hóa';
-                            $curFee = (int)($shipping ?? 20000);
-                            $curCarrier = $shippingInfo['carrier'] ?? 'J&T Express Hỏa Tốc';
-                            $curDelivery = $shippingInfo['delivery_time'] ?? 'Trong ngày - 24h';
-                            ?>
+                            <!-- Thẻ kết quả nhận diện địa chỉ giao hàng & Cước phí trực tiếp -->
+                            <div id="addressDetectionBadge" class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/30 text-[11px] space-y-1.5 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-location-dot text-xs"></i>
+                                        </span>
+                                        <div class="text-slate-300 text-xs">
+                                            <span>Điểm nhận hàng:</span> 
+                                            <strong id="detectedProvinceLabel" class="text-white font-bold ml-1"><?= htmlspecialchars($curProv) ?></strong>
+                                            <span id="detectedProvinceHint" class="text-slate-400 text-[10px] ml-1">
+                                                <?= !empty($initialAddress) ? '(Nhận diện từ địa chỉ)' : '(Mặc định)' ?>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-xs" id="shippingBadgeFee">
+                                            <?= number_format($curFee, 0, ',', '.') ?>đ
+                                        </span>
+                                        <button type="button" 
+                                                id="manualProvinceToggleBtn"
+                                                onclick="toggleManualProvinceSection()" 
+                                                class="text-[11px] text-cyan-400 hover:text-cyan-300 underline font-medium cursor-pointer transition">
+                                            <i class="fa-solid fa-sliders mr-1 text-[10px]"></i> Đổi tỉnh/thành thủ công
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-400">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/30 text-rose-400 font-extrabold text-[9px] tracking-wide">
+                                            J&amp;T
+                                        </span>
+                                        <span>Đơn vị: <strong id="shippingCarrierName" class="text-slate-200"><?= htmlspecialchars($shippingInfo['carrier'] ?? 'J&T Express') ?></strong> (<span id="shippingDeliveryTime" class="text-cyan-300"><?= htmlspecialchars($shippingInfo['delivery_time'] ?? '1 - 2 ngày') ?></span>)</span>
+                                    </div>
+                                    <div class="flex items-center gap-1 text-slate-500">
+                                        <i class="fa-solid fa-warehouse text-amber-400/80 text-[9px]"></i>
+                                        <span>Kho: <?= htmlspecialchars(ShippingService::STORE_LOCATION) ?></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <?php if (!empty($currentUser)): ?>
+                                <label class="flex items-center gap-2 cursor-pointer pt-0.5 text-[11px] text-slate-400 hover:text-slate-200 select-none">
+                                    <input type="checkbox" name="save_address_to_profile" value="1" class="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500">
+                                    <span>Lưu địa chỉ mới này vào hồ sơ tài khoản của tôi cho các lần mua sau</span>
+                                </label>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- KHU VỰC CHỌN TỈNH THÀNH THỦ CÔNG (MẶC ĐỊNH ẨN, BẬT KHI CẦN ĐIỀU CHỈNH HOẶC KHÔNG TỰ NHẬN DIỆN ĐƯỢC) -->
+                        <div class="sm:col-span-2 space-y-1.5 hidden transition-all duration-300" id="manualProvinceSection">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-semibold text-slate-300">
+                                    Tỉnh / Thành phố nhận hàng (Chọn thủ công)
+                                </label>
+                                <span class="text-[10px] text-amber-400 font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-truck-fast"></i> 63 tỉnh thành Việt Nam
+                                </span>
+                            </div>
 
                             <!-- Custom Searchable Dropdown: Có ô tìm kiếm ở DÒNG ĐẦU TIÊN khi mở list (Không có dòng khu vực) -->
                             <div class="relative" id="customProvinceDropdown">
@@ -175,43 +245,8 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Thẻ tóm tắt cước phí & đơn vị giao hàng -->
-                            <div id="shippingInfoCard" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] space-y-1.5">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2">
-                                        <span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/30 text-rose-400 font-extrabold text-[10px] tracking-wide">
-                                            J&amp;T
-                                        </span>
-                                        <span class="text-slate-300">
-                                            Đơn vị vận chuyển: <strong id="shippingCarrierName" class="text-white"><?= htmlspecialchars($shippingInfo['carrier'] ?? 'J&T Express') ?></strong>
-                                            (<span id="shippingDeliveryTime" class="text-cyan-300"><?= htmlspecialchars($shippingInfo['delivery_time'] ?? '1 - 2 ngày') ?></span>)
-                                        </span>
-                                    </div>
-                                    <span class="text-amber-400 font-bold font-mono text-xs" id="shippingBadgeFee">
-                                        <?= number_format($shipping, 0, ',', '.') ?>đ
-                                    </span>
-                                </div>
-                                <div class="text-[10px] text-slate-400 flex items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
-                                    <i class="fa-solid fa-warehouse text-amber-400"></i>
-                                    <span>Kho xuất hàng: <strong class="text-slate-300"><?= htmlspecialchars(ShippingService::STORE_LOCATION) ?></strong></span>
-                                </div>
-                            </div>
                         </div>
 
-                        <div class="sm:col-span-2">
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="block text-xs font-semibold text-slate-300">Địa chỉ nhận hàng chi tiết <span class="text-red-400">*</span></label>
-                                <span class="text-[10px] text-cyan-400 font-semibold"><i class="fa-solid fa-pen mr-1"></i> Có thể đổi địa chỉ khác</span>
-                            </div>
-                            <textarea name="customer_address" rows="2" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..." required class="w-full text-xs p-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 focus:outline-none focus:ring-1 focus:ring-primary-500"><?= htmlspecialchars($_POST['customer_address'] ?? ($currentUser['address'] ?? '')) ?></textarea>
-                            <?php if (!empty($currentUser)): ?>
-                                <label class="flex items-center gap-2 cursor-pointer mt-2 text-[11px] text-slate-400 hover:text-slate-200 select-none">
-                                    <input type="checkbox" name="save_address_to_profile" value="1" class="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-cyan-500">
-                                    <span>Lưu địa chỉ mới này vào hồ sơ tài khoản của tôi cho các lần mua sau</span>
-                                </label>
-                            <?php endif; ?>
-                        </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-300 mb-1">Ghi chú giao hàng</label>
                             <input type="text" name="notes" value="<?= htmlspecialchars($_POST['notes'] ?? '') ?>" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao 15 phút..." class="w-full text-xs p-3 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 focus:outline-none focus:ring-1 focus:ring-primary-500">
@@ -792,7 +827,36 @@ function selectProvinceItem(provinceName) {
     onProvinceChanged(provinceName);
 }
 
-// Bắt sự kiện phím Enter trên ô tìm kiếm & phím Escape / click ra ngoài
+// Bật / tắt hiển thị phần chọn tỉnh thành thủ công
+function toggleManualProvinceSection() {
+    const sec = document.getElementById('manualProvinceSection');
+    const btn = document.getElementById('manualProvinceToggleBtn');
+    if (!sec) return;
+    const isHidden = sec.classList.contains('hidden');
+    if (isHidden) {
+        sec.classList.remove('hidden');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-chevron-up mr-1 text-[10px]"></i> Thu gọn chọn tỉnh';
+    } else {
+        sec.classList.add('hidden');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-sliders mr-1 text-[10px]"></i> Đổi tỉnh/thành thủ công';
+    }
+}
+
+// Lắng nghe sự kiện khách hàng gõ hoặc dán địa chỉ nhận hàng (Debounce 400ms)
+let addressDebounceTimer = null;
+function onAddressInputChanged(rawAddress) {
+    clearTimeout(addressDebounceTimer);
+    const badgeHint = document.getElementById('detectedProvinceHint');
+    if (badgeHint) {
+        badgeHint.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-cyan-400 text-[10px]"></i> <span class="text-cyan-300">Đang nhận diện...</span>';
+    }
+
+    addressDebounceTimer = setTimeout(() => {
+        syncShippingUpdate(null, rawAddress);
+    }, 400);
+}
+
+// Bắt sự kiện phím Enter trên ô tìm kiếm, Escape & khởi tạo tự động khi trang tải xong
 document.addEventListener('DOMContentLoaded', () => {
     const innerSearch = document.getElementById('innerProvinceSearchInput');
     if (innerSearch) {
@@ -817,15 +881,20 @@ document.addEventListener('DOMContentLoaded', () => {
             closeProvinceDropdown();
         }
     });
+
+    // Nếu đã có sẵn địa chỉ từ trước (ví dụ tài khoản đã lưu địa chỉ), tự động đồng bộ và tính phí
+    const addrInput = document.getElementById('customerAddressInput');
+    if (addrInput && addrInput.value.trim().length > 0) {
+        syncShippingUpdate(null, addrInput.value.trim());
+    }
 });
 
-// Cập nhật phí vận chuyển theo khu vực / Tỉnh thành
-async function onProvinceChanged(province) {
-    if (!province) return;
-
+// Cập nhật phí vận chuyển theo Địa chỉ nhận hàng hoặc Tỉnh / Thành phố
+async function syncShippingUpdate(province, address) {
     try {
         const formData = new FormData();
-        formData.append('province', province);
+        if (province) formData.append('province', province);
+        if (address !== null && address !== undefined) formData.append('address', address);
 
         const res = await fetch('index.php?url=checkout/update-shipping', {
             method: 'POST',
@@ -838,16 +907,62 @@ async function onProvinceChanged(province) {
 
         const data = await res.json();
         if (data.success) {
-            // 1. Cập nhật thẻ thông tin giao hàng
+            const detectedProv = data.province;
+
+            // 1. Cập nhật thẻ kết quả nhận diện địa chỉ trực tiếp
+            const detectedLabel = document.getElementById('detectedProvinceLabel');
+            const detectedHint = document.getElementById('detectedProvinceHint');
+            const badgeFeeEl = document.getElementById('shippingBadgeFee');
+
+            if (detectedLabel) detectedLabel.textContent = detectedProv;
+            if (badgeFeeEl) badgeFeeEl.textContent = data.shipping_formatted;
+            if (detectedHint) {
+                if (address && address.trim().length > 0) {
+                    detectedHint.textContent = '(Nhận diện từ địa chỉ)';
+                } else {
+                    detectedHint.textContent = '(Mặc định)';
+                }
+            }
+
+            // 2. Đồng bộ dropdown tỉnh thành ẩn và nút trigger hiển thị
+            const select = document.getElementById('customerProvinceSelect');
+            if (select) select.value = detectedProv;
+
+            const triggerLabel = document.getElementById('provinceTriggerLabel');
+            if (triggerLabel) {
+                triggerLabel.innerHTML = `
+                    <i class="fa-solid fa-location-dot text-cyan-400 text-xs shrink-0"></i>
+                    <strong class="text-white">${escapeHtml(detectedProv)}</strong> 
+                    <span class="text-slate-400 font-normal truncate">(${escapeHtml(data.shipping_formatted)} - ${escapeHtml(data.carrier)} - ${escapeHtml(data.delivery_time)})</span>
+                `;
+            }
+
+            // Đồng bộ check icon trong danh sách tỉnh thành
+            const allItems = document.querySelectorAll('#provinceOptionsList .province-item');
+            allItems.forEach(it => {
+                const p = it.getAttribute('data-province');
+                const checkIcon = it.querySelector('.check-icon');
+                const dotIcon = it.querySelector('.fa-location-dot');
+
+                if (p === detectedProv) {
+                    it.className = 'province-item px-3 py-2.5 rounded-xl cursor-pointer text-xs flex items-center justify-between transition bg-cyan-500/20 text-cyan-300 font-semibold border border-cyan-500/30';
+                    if (checkIcon) checkIcon.classList.remove('hidden');
+                    if (dotIcon) dotIcon.className = 'fa-solid fa-location-dot text-cyan-400 text-[11px] shrink-0';
+                } else {
+                    it.className = 'province-item px-3 py-2.5 rounded-xl cursor-pointer text-xs flex items-center justify-between transition hover:bg-cyan-950/60 hover:text-cyan-200 text-slate-300';
+                    if (checkIcon) checkIcon.classList.add('hidden');
+                    if (dotIcon) dotIcon.className = 'fa-solid fa-location-dot text-slate-500 text-[11px] shrink-0';
+                }
+            });
+
+            // 3. Cập nhật thẻ thông tin giao hàng J&T Express
             const carrierEl = document.getElementById('shippingCarrierName');
             const deliveryEl = document.getElementById('shippingDeliveryTime');
-            const badgeFeeEl = document.getElementById('shippingBadgeFee');
 
             if (carrierEl) carrierEl.textContent = data.carrier;
             if (deliveryEl) deliveryEl.textContent = data.delivery_time;
-            if (badgeFeeEl) badgeFeeEl.textContent = data.shipping_formatted;
 
-            // 2. Cập nhật dòng tóm tắt cước phí & tổng cộng
+            // 4. Cập nhật dòng tóm tắt cước phí & tổng thanh toán đơn hàng
             const feeEl = document.getElementById('summaryShippingFee');
             const regionEl = document.getElementById('summaryShippingRegion');
             const finalTotalEl = document.getElementById('summaryFinalTotal');
@@ -856,7 +971,7 @@ async function onProvinceChanged(province) {
             if (regionEl) regionEl.textContent = data.region_name;
             if (finalTotalEl) finalTotalEl.textContent = data.final_total_formatted;
 
-            // 3. Cập nhật lại dòng giảm giá nếu có thay đổi
+            // 5. Cập nhật lại dòng giảm giá nếu có thay đổi (freeship voucher)
             const discRow = document.getElementById('summaryDiscountRow');
             const discVal = document.getElementById('summaryDiscountValue');
             if (data.discount > 0) {
@@ -866,14 +981,18 @@ async function onProvinceChanged(province) {
                 if (discRow) discRow.classList.add('hidden');
             }
 
-            // 4. Cập nhật lại dropdown và modal voucher
+            // 6. Cập nhật lại dropdown và modal voucher
             if (data.available_coupons) {
                 updateCheckoutCouponsList(data.available_coupons, data.applied_coupon);
             }
         }
     } catch (e) {
-        console.error('Lỗi cập nhật cước phí vận chuyển:', e);
+        console.error('Lỗi tính cước phí vận chuyển theo địa chỉ:', e);
     }
+}
+
+function onProvinceChanged(province) {
+    syncShippingUpdate(province, null);
 }
 
 function updateCheckoutCouponsList(coupons, appliedCoupon) {
