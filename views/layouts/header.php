@@ -61,6 +61,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- SweetAlert2 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>public/css/sweetalert-nexvora.css?v=<?= @filemtime(__DIR__ . '/../../public/css/sweetalert-nexvora.css') ?: time() ?>">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
     window.BASE_URL = <?= json_encode(BASE_URL) ?>;

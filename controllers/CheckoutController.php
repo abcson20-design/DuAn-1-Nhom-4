@@ -67,13 +67,27 @@ class CheckoutController extends BaseController {
             $subtotal += $item['price'] * $item['quantity'];
         }
 
-        // Tải danh sách mã khuyến mại từ database & kiểm tra mã đã áp dụng
-        require_once __DIR__ . '/../models/Coupon.php';
-        $couponModel = new Coupon();
+        // Lấy thông tin người dùng mới nhất từ database
         $currentUser = $_SESSION['user'] ?? $_SESSION['admin_user'] ?? null;
+        if (!empty($currentUser['id'])) {
+            require_once __DIR__ . '/../models/User.php';
+            $userModel = new User();
+            $freshUser = $userModel->getById((int)$currentUser['id']);
+            if ($freshUser) {
+                $currentUser = array_merge($currentUser, $freshUser);
+                if (!empty($_SESSION['user'])) {
+                    $_SESSION['user'] = $currentUser;
+                }
+            }
+        }
         $currentUserId = !empty($currentUser['id']) ? (int)$currentUser['id'] : null;
         $userEmail = !empty($currentUser['email']) ? (string)$currentUser['email'] : null;
         $userPhone = !empty($currentUser['phone']) ? (string)$currentUser['phone'] : null;
+        $userAddress = trim((string)($currentUser['address'] ?? ''));
+
+        // Tải danh sách mã khuyến mại từ database & kiểm tra mã đã áp dụng
+        require_once __DIR__ . '/../models/Coupon.php';
+        $couponModel = new Coupon();
 
         if (!empty($_SESSION['applied_coupon']['code'])) {
             $check = $couponModel->checkAndCalculate($_SESSION['applied_coupon']['code'], $subtotal, $currentUserId, $cart, $userEmail, $userPhone);
@@ -90,9 +104,15 @@ class CheckoutController extends BaseController {
             $discount = $_SESSION['discount_amount'] ?? 0;
         }
 
-        // Tính cước phí vận chuyển theo khu vực / Tỉnh thành (Kho xuất phát tại Thanh Hóa)
+        // Tính cước phí vận chuyển theo địa chỉ giao hàng nhận diện tự động (Tổng kho Thanh Hóa)
         require_once __DIR__ . '/../models/ShippingService.php';
-        $selectedProvince = $_SESSION['shipping_province'] ?? 'Thanh Hóa';
+        if (!empty($userAddress)) {
+            $detectedProv = ShippingService::detectProvinceFromAddress($userAddress, 'Thanh Hóa');
+            $selectedProvince = !empty($_SESSION['shipping_province']) ? $_SESSION['shipping_province'] : $detectedProv;
+        } else {
+            $selectedProvince = $_SESSION['shipping_province'] ?? 'Thanh Hóa';
+        }
+
         $shippingInfo = ShippingService::calculateFee($selectedProvince, $subtotal);
         $shipping = (float)$shippingInfo['fee'];
         $_SESSION['shipping_fee'] = $shipping;
@@ -101,19 +121,6 @@ class CheckoutController extends BaseController {
         $finalTotal = max(0, $subtotal - $discount + $shipping);
         $availableCoupons = $couponModel->getAvailableCoupons($subtotal, $currentUserId, $cart, $userEmail, $userPhone);
         $appliedCoupon = $_SESSION['applied_coupon'] ?? null;
-
-        $currentUser = $_SESSION['user'] ?? $_SESSION['admin_user'] ?? null;
-        if (!empty($currentUser['id'])) {
-            require_once __DIR__ . '/../models/User.php';
-            $userModel = new User();
-            $freshUser = $userModel->getById((int)$currentUser['id']);
-            if ($freshUser) {
-                $currentUser = array_merge($currentUser, $freshUser);
-                if (!empty($_SESSION['user'])) {
-                    $_SESSION['user'] = $currentUser;
-                }
-            }
-        }
 
         $this->render('checkout/index', [
             'pageTitle' => 'Thanh toán đơn hàng an toàn',
@@ -274,14 +281,24 @@ class CheckoutController extends BaseController {
     }
 
     /**
-     * AJAX Cập nhật cước phí vận chuyển theo Tỉnh / Thành phố
+     * AJAX Cập nhật cước phí vận chuyển theo Tỉnh / Thành phố hoặc Địa chỉ nhận hàng
      */
     public function updateShipping(): void {
         header('Content-Type: application/json; charset=utf-8');
         require_once __DIR__ . '/../models/ShippingService.php';
         require_once __DIR__ . '/../models/Coupon.php';
 
-        $province = trim($_POST['province'] ?? 'Thanh Hóa');
+        $province = trim($_POST['province'] ?? '');
+        $address = trim($_POST['address'] ?? '');
+
+        // Tự động nhận diện Tỉnh / Thành phố từ chuỗi địa chỉ khách hàng nhập nếu có
+        if (!empty($address)) {
+            $detectedProvince = ShippingService::detectProvinceFromAddress($address, !empty($province) ? $province : 'Thanh Hóa');
+            $province = $detectedProvince;
+        } elseif (empty($province)) {
+            $province = 'Thanh Hóa';
+        }
+
         $cart = $this->getCheckoutCart();
         $subtotal = 0;
         foreach ($cart as $item) {
@@ -322,6 +339,7 @@ class CheckoutController extends BaseController {
         echo json_encode([
             'success' => true,
             'province' => $province,
+            'address' => $address,
             'shipping' => $shipping,
             'shipping_formatted' => $shippingInfo['fee_formatted'],
             'carrier' => $shippingInfo['carrier'],
@@ -425,11 +443,14 @@ class CheckoutController extends BaseController {
                 return;
             }
         }
-        $province = trim($_POST['customer_province'] ?? ($_SESSION['shipping_province'] ?? 'Thanh Hóa'));
+        // Tính cước phí vận chuyển chính xác theo địa chỉ giao hàng khách hàng nhận
         require_once __DIR__ . '/../models/ShippingService.php';
+        $detectedProvince = !empty($address) ? ShippingService::detectProvinceFromAddress($address, null) : null;
+        $province = $detectedProvince ?: trim($_POST['customer_province'] ?? ($_SESSION['shipping_province'] ?? 'Thanh Hóa'));
         $shippingInfo = ShippingService::calculateFee($province, $subtotal);
         $shipping = (float)$shippingInfo['fee'];
         $_SESSION['shipping_fee'] = $shipping;
+        $_SESSION['shipping_province'] = $province;
         $_SESSION['shipping_province'] = $province;
 
         if (!empty($province) && stripos($address, $province) === false) {

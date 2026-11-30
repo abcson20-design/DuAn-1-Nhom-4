@@ -1,0 +1,360 @@
+/* ==========================================================================
+   NEXVORA UNIFIED SWEETALERT2 DESIGN SYSTEM (Dark Cyber Glassmorphism)
+   Đồng bộ toàn bộ Alert / Confirm / Toast trên toàn hệ thống NEXVORA
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BACKDROP & CONTAINER
+   -------------------------------------------------------------------------- */
+/* Modal Dialog giữa màn hình: Làm mờ và phủ tối nền */
+.swal2-container {
+    z-index: 99999 !important;
+}
+
+.swal2-container.swal2-backdrop-show {
+    background: rgba(2, 6, 23, 0.78) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* KHẮC PHỤC LỖI: Khi hiển thị TOAST thông báo góc màn hình, TUYỆT ĐỐI KHÔNG làm mờ hay phủ tối màn hình */
+.swal2-container.swal2-top-end,
+.swal2-container.swal2-top-start,
+.swal2-container.swal2-bottom-end,
+.swal2-container.swal2-bottom-start,
+.swal2-container.swal2-top,
+.swal2-container.swal2-bottom,
+.swal2-container.swal2-center:has(.swal2-toast),
+.swal2-container:has(.swal2-toast) {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none !important;
+}
+
+.swal2-container.swal2-top-end .swal2-popup,
+.swal2-container.swal2-top-start .swal2-popup,
+.swal2-container.swal2-bottom-end .swal2-popup,
+.swal2-container.swal2-bottom-start .swal2-popup,
+.swal2-container:has(.swal2-toast) .swal2-popup {
+    pointer-events: auto !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. MODAL DIALOG CHÍNH (Confirm / Alert / Popup ở giữa màn hình)
+   -------------------------------------------------------------------------- */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) {
+    background: radial-gradient(135% 125% at 50% 0%, #0f172a 0%, #060b17 75%, #020617 100%) !important;
+    border: 1px solid rgba(6, 182, 212, 0.4) !important;
+    border-radius: 1.5rem !important; /* 24px */
+    box-shadow: 0 0 50px -10px rgba(6, 182, 212, 0.28), 
+                0 25px 60px -15px rgba(0, 0, 0, 0.95),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    padding: 2.25rem 2rem 2rem !important;
+    color: #f8fafc !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    max-width: 440px !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+/* Tia sáng gradient phát sáng viền trên đỉnh hộp thoại modal */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast)::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 15% !important;
+    right: 15% !important;
+    height: 1px !important;
+    background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.9), rgba(59, 130, 246, 0.8), transparent) !important;
+    pointer-events: none !important;
+}
+
+/* Tiêu đề Modal Dialog */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-title {
+    color: #ffffff !important;
+    font-size: 1.35rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    margin: 0.25rem 0 0.5rem !important;
+    padding: 0 !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Nội dung mô tả Modal Dialog */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-html-container {
+    color: #94a3b8 !important; /* slate-400 */
+    font-size: 0.875rem !important;
+    line-height: 1.6 !important;
+    margin: 0.5rem 0 1.25rem !important;
+    padding: 0 !important;
+    font-weight: 400 !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. BIỂU TƯỢNG PHÁT SÁNG CHO MODAL DIALOG (CHỈ ÁP DỤNG MODAL, KHÔNG ÁP DỤNG TOAST)
+   -------------------------------------------------------------------------- */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon {
+    width: 4.5rem !important;
+    height: 4.5rem !important;
+    margin: 0.25rem auto 1.25rem !important;
+    border-width: 2px !important;
+    border-style: solid !important;
+    border-radius: 9999px !important;
+    box-sizing: border-box !important;
+    transform: scale(0.95) !important;
+    transition: transform 0.3s ease !important;
+}
+
+/* Question icon (?) - Màu Cyan phát sáng NEXVORA */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-question {
+    border-color: #06b6d4 !important;
+    color: #06b6d4 !important;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.22) 0%, rgba(6, 182, 212, 0.02) 75%) !important;
+    box-shadow: 0 0 35px -5px rgba(6, 182, 212, 0.5), inset 0 0 15px rgba(6, 182, 212, 0.25) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-question .swal2-icon-content {
+    font-size: 2.25rem !important;
+    font-weight: 800 !important;
+    color: #22d3ee !important;
+}
+
+/* Warning icon (!) - Màu Amber vàng kim */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-warning {
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.02) 75%) !important;
+    box-shadow: 0 0 35px -5px rgba(245, 158, 11, 0.5), inset 0 0 15px rgba(245, 158, 11, 0.25) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-warning .swal2-icon-content {
+    font-size: 2.25rem !important;
+    font-weight: 800 !important;
+    color: #fbbf24 !important;
+}
+
+/* Error icon (X) - Màu Rose đỏ công nghệ */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-error {
+    border-color: #f43f5e !important;
+    color: #f43f5e !important;
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.22) 0%, rgba(244, 63, 94, 0.02) 75%) !important;
+    box-shadow: 0 0 35px -5px rgba(244, 63, 94, 0.5), inset 0 0 15px rgba(244, 63, 94, 0.25) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+    background-color: #f43f5e !important;
+    height: 3px !important;
+    border-radius: 2px !important;
+}
+
+/* Success icon (Check) - Màu Emerald xanh ngọc */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-success {
+    border-color: #10b981 !important;
+    color: #10b981 !important;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.02) 75%) !important;
+    box-shadow: 0 0 35px -5px rgba(16, 185, 129, 0.5), inset 0 0 15px rgba(16, 185, 129, 0.25) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-success [class^='swal2-success-line'] {
+    background-color: #10b981 !important;
+    height: 3px !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-success .swal2-success-ring {
+    border: 0.25em solid rgba(16, 185, 129, 0.3) !important;
+}
+
+/* Info icon (i) - Màu Sky xanh biển */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-info {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.02) 75%) !important;
+    box-shadow: 0 0 35px -5px rgba(56, 189, 248, 0.5), inset 0 0 15px rgba(56, 189, 248, 0.25) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-icon.swal2-info .swal2-icon-content {
+    font-size: 2.25rem !important;
+    font-weight: 800 !important;
+    color: #38bdf8 !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. CÁC NÚT BẤM (BUTTONS) TRONG MODAL DIALOG
+   -------------------------------------------------------------------------- */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) .swal2-actions {
+    margin: 1.5rem 0 0 !important;
+    gap: 0.85rem !important;
+    width: 100% !important;
+    justify-content: center !important;
+}
+
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled) {
+    margin: 0 !important;
+    padding: 0.75rem 1.75rem !important;
+    border-radius: 0.875rem !important; /* 14px */
+    font-size: 0.8125rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.015em !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    outline: none !important;
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+/* Nút Xác Nhận mặc định (Confirm) */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm {
+    background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 4px 18px -2px rgba(6, 182, 212, 0.45) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm:hover {
+    background: linear-gradient(135deg, #0891b2 0%, #1d4ed8 100%) !important;
+    box-shadow: 0 6px 24px -2px rgba(6, 182, 212, 0.65) !important;
+    transform: translateY(-2px) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm:active {
+    transform: translateY(0px) !important;
+}
+
+/* Nút Xác Nhận Nguy Hiểm / Xóa (Danger Confirm) */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="background-color: rgb(225, 29, 72)"],
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="background-color: rgb(244, 63, 94)"],
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="#e11d48"],
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="#f43f5e"],
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm.btn-danger {
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 4px 18px -2px rgba(225, 29, 72, 0.5) !important;
+    color: #ffffff !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="background-color: rgb(225, 29, 72)"]:hover,
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="background-color: rgb(244, 63, 94)"]:hover,
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="#e11d48"]:hover,
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm[style*="#f43f5e"]:hover,
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-confirm.btn-danger:hover {
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+    box-shadow: 0 6px 24px -2px rgba(225, 29, 72, 0.7) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Nút Hủy / Giữ Lại (Cancel) */
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-cancel {
+    background: rgba(30, 41, 59, 0.75) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(71, 85, 105, 0.7) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-cancel:hover {
+    background: rgba(51, 65, 85, 0.95) !important;
+    color: #ffffff !important;
+    border-color: rgba(148, 163, 184, 0.8) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+}
+div:where(.swal2-container) .swal2-popup:not(.swal2-toast) button:where(.swal2-styled).swal2-cancel:active {
+    transform: translateY(0px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. TOAST THÔNG BÁO GÓC MÀN HÌNH (TOAST NOTIFICATIONS - ĐÃ SỬA LỖI HIỂN THỊ)
+   -------------------------------------------------------------------------- */
+div:where(.swal2-container) .swal2-popup.swal2-toast {
+    background: radial-gradient(135% 125% at 50% 0%, #0f172a 0%, #060b17 100%) !important;
+    border: 1px solid rgba(6, 182, 212, 0.45) !important;
+    border-radius: 1rem !important; /* 16px */
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.85), 
+                0 0 25px -5px rgba(6, 182, 212, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    padding: 0.75rem 1rem !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    width: auto !important;
+    max-width: 420px !important;
+    overflow: hidden !important;
+}
+
+/* SỬA LỖI ICON BỊ PHÓNG TO / MẤT CÂN ĐỐI TRONG TOAST */
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon {
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+    min-width: 1.75rem !important;
+    min-height: 1.75rem !important;
+    margin: 0 !important;
+    border-width: 2px !important;
+    border-style: solid !important;
+    border-radius: 9999px !important;
+    transform: none !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+}
+
+/* Đảm bảo vòng tròn và dấu check của SweetAlert trong Toast vừa vặn chính xác */
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success {
+    border-color: #10b981 !important;
+    color: #10b981 !important;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.5) !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success .swal2-success-ring {
+    display: none !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success [class^='swal2-success-circular-line'] {
+    display: none !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success .swal2-success-fix {
+    display: none !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success [class^='swal2-success-line'] {
+    height: 2px !important;
+    background-color: #10b981 !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success .swal2-success-line-tip {
+    width: 0.4rem !important;
+    left: 0.3rem !important;
+    top: 0.95rem !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-success .swal2-success-line-long {
+    width: 0.75rem !important;
+    right: 0.3rem !important;
+    top: 0.85rem !important;
+}
+
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-info {
+    border-color: #06b6d4 !important;
+    color: #06b6d4 !important;
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.5) !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-warning {
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.5) !important;
+}
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-icon.swal2-error {
+    border-color: #f43f5e !important;
+    color: #f43f5e !important;
+    box-shadow: 0 0 15px rgba(244, 63, 94, 0.5) !important;
+}
+
+/* Tiêu đề Toast */
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-title {
+    font-size: 0.8125rem !important; /* 13px */
+    font-weight: 600 !important;
+    color: #f8fafc !important;
+    line-height: 1.45 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+    text-shadow: none !important;
+}
+
+/* Thanh thời gian chạy (Progress Bar) */
+div:where(.swal2-container) .swal2-popup.swal2-toast .swal2-timer-progress-bar {
+    background: linear-gradient(90deg, #06b6d4, #3b82f6) !important;
+    height: 3px !important;
+    bottom: 0 !important;
+}

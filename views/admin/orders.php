@@ -694,6 +694,10 @@
                         <span>Trạng thái thanh toán:</span>
                         <span id="modalPaymentStatus" class="font-bold"></span>
                     </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Phí vận chuyển (<span id="modalShippingCarrier" class="text-slate-300"></span>):</span>
+                        <span id="modalShippingFee" class="text-cyan-300 font-bold"></span>
+                    </div>
                     <div class="flex justify-between text-slate-400 pt-2 border-t border-slate-800">
                         <span>Tổng tiền thanh toán:</span>
                         <span id="modalFinalAmount" class="text-base font-black text-rose-400"></span>
@@ -796,6 +800,8 @@
             payStatusEl.textContent = 'Chờ thanh toán';
         }
 
+        document.getElementById('modalShippingCarrier').textContent = order.shipping_carrier || 'Shopee Xpress';
+        document.getElementById('modalShippingFee').textContent = parseInt(order.shipping_fee || 0).toLocaleString('vi-VN') + 'đ';
         document.getElementById('modalFinalAmount').textContent = parseInt(order.final_amount || 0).toLocaleString('vi-VN') + 'đ';
 
         const notesBox = document.getElementById('modalNotesBox');
