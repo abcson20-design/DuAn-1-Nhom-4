@@ -281,23 +281,19 @@ class CheckoutController extends BaseController {
     }
 
     /**
-     * AJAX Cập nhật cước phí vận chuyển theo Tỉnh / Thành phố hoặc Địa chỉ nhận hàng
+     * AJAX Cập nhật cước phí vận chuyển tự động theo Địa chỉ nhận hàng (Chống gian lận)
      */
     public function updateShipping(): void {
         header('Content-Type: application/json; charset=utf-8');
         require_once __DIR__ . '/../models/ShippingService.php';
         require_once __DIR__ . '/../models/Coupon.php';
 
-        $province = trim($_POST['province'] ?? '');
         $address = trim($_POST['address'] ?? '');
 
-        // Tự động nhận diện Tỉnh / Thành phố từ chuỗi địa chỉ khách hàng nhập nếu có
-        if (!empty($address)) {
-            $detectedProvince = ShippingService::detectProvinceFromAddress($address, !empty($province) ? $province : 'Thanh Hóa');
-            $province = $detectedProvince;
-        } elseif (empty($province)) {
-            $province = 'Thanh Hóa';
-        }
+        // Nhận diện Tỉnh / Thành phố duy nhất theo địa chỉ nhận hàng của khách (không nhận chọn thủ công)
+        $province = !empty($address)
+            ? ShippingService::detectProvinceFromAddress($address, 'Thanh Hóa')
+            : 'Thanh Hóa';
 
         $cart = $this->getCheckoutCart();
         $subtotal = 0;
@@ -443,14 +439,14 @@ class CheckoutController extends BaseController {
                 return;
             }
         }
-        // Tính cước phí vận chuyển chính xác theo địa chỉ giao hàng khách hàng nhận
+        // Tính cước phí vận chuyển chính xác duy nhất theo địa chỉ giao hàng khách đã nhập (Chống gian lận)
         require_once __DIR__ . '/../models/ShippingService.php';
-        $detectedProvince = !empty($address) ? ShippingService::detectProvinceFromAddress($address, null) : null;
-        $province = $detectedProvince ?: trim($_POST['customer_province'] ?? ($_SESSION['shipping_province'] ?? 'Thanh Hóa'));
+        $province = !empty($address) 
+            ? ShippingService::detectProvinceFromAddress($address, 'Thanh Hóa') 
+            : 'Thanh Hóa';
         $shippingInfo = ShippingService::calculateFee($province, $subtotal);
         $shipping = (float)$shippingInfo['fee'];
         $_SESSION['shipping_fee'] = $shipping;
-        $_SESSION['shipping_province'] = $province;
         $_SESSION['shipping_province'] = $province;
 
         if (!empty($province) && stripos($address, $province) === false) {
