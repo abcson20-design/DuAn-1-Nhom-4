@@ -346,6 +346,7 @@
         $isAdmin = !empty($_SESSION['admin_user']) || (!empty($currentUser) && ($currentUser['role'] ?? '') === 'admin');
         $isGuest = empty($currentUser) && empty($_SESSION['admin_user']);
     ?>
+    <script>window.IS_GUEST = <?= $isGuest ? 'true' : 'false' ?>;</script>
 
     <!-- Ambient Dynamic Background & Glowing Geometric Shapes (Canvas bay qua lại toàn màn hình) -->
     <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -581,45 +582,45 @@
     </script>
 
     <!-- Top Announcement Bar -->
-    <div class="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-3 pb-1">
-        <div class="bg-slate-950/80 border border-slate-800/90 backdrop-blur-md text-xs py-2 px-5 rounded-t-2xl text-slate-300 flex justify-between items-center shadow-sm">
-            <div class="flex items-center space-x-4">
-                <span class="flex items-center"><i class="fa-solid fa-bolt text-amber-400 mr-1.5 animate-pulse"></i> Miễn phí vận chuyển cho đơn từ 500k | Voucher TECH20</span>
+    <div class="relative z-30 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full pt-3 pb-1">
+        <div class="bg-slate-950/80 border border-slate-800/90 backdrop-blur-md text-[11px] sm:text-xs py-2 px-3 sm:px-5 rounded-t-2xl text-slate-300 flex flex-wrap justify-between items-center gap-x-3 gap-y-1 shadow-sm">
+            <div class="flex items-center flex-wrap gap-x-3 gap-y-1">
+                <span class="flex items-center"><i class="fa-solid fa-bolt text-amber-400 mr-1.5 animate-pulse flex-shrink-0"></i><span>Miễn phí vận chuyển đơn từ 500k | Voucher TECH20</span></span>
                 <span class="hidden md:inline text-slate-700">|</span>
-                <span class="hidden md:inline"><i class="fa-solid fa-phone mr-1 text-primary-400"></i> Hotline: <?= SHOP_HOTLINE ?></span>
+                <span class="hidden md:inline whitespace-nowrap"><i class="fa-solid fa-phone mr-1 text-primary-400"></i> Hotline: <?= SHOP_HOTLINE ?></span>
             </div>
-            <div class="flex items-center space-x-4">
-                <a href="<?= BASE_URL ?>index.php?url=order/track" class="hover:text-primary-400 transition flex items-center">
+            <div class="flex items-center flex-wrap gap-x-3 gap-y-1">
+                <a href="<?= BASE_URL ?>index.php?url=order/track" class="hover:text-primary-400 transition flex items-center whitespace-nowrap">
                     <i class="fa-solid fa-truck-fast mr-1.5 text-primary-400"></i> Tra cứu đơn hàng
                 </a>
                 <?php if ($isAdmin): ?>
                     <span class="text-slate-700">|</span>
-                    <a href="<?= BASE_URL ?>index.php?url=admin/statistics" class="text-cyan-400 font-semibold hover:underline flex items-center">
+                    <a href="<?= BASE_URL ?>index.php?url=admin/statistics" class="text-cyan-400 font-semibold hover:underline flex items-center whitespace-nowrap">
                         <i class="fa-solid fa-chart-pie mr-1"></i> Thống Kê
                     </a>
                     <span class="text-slate-700">|</span>
-                    <a href="<?= BASE_URL ?>index.php?url=admin" class="text-amber-400 font-semibold hover:underline flex items-center">
+                    <a href="<?= BASE_URL ?>index.php?url=admin" class="text-amber-400 font-semibold hover:underline flex items-center whitespace-nowrap">
                         <i class="fa-solid fa-gauge mr-1"></i> Quản Trị
                     </a>
                 <?php elseif ($isGuest): ?>
                     <span class="text-slate-700">|</span>
-                    <span class="text-slate-400 text-[11px]"><i class="fa-solid fa-user-lock text-amber-400 mr-1"></i> Đang duyệt: Khách</span>
+                    <span class="text-slate-400 text-[11px] whitespace-nowrap"><i class="fa-solid fa-user-lock text-amber-400 mr-1"></i> Đang duyệt: Khách</span>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 
     <!-- Main Navigation Header -->
-    <div class="sticky top-0 z-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <header class="bg-slate-900/95 backdrop-blur-2xl border border-slate-700/80 rounded-b-2xl sm:rounded-b-3xl shadow-2xl shadow-black/80 px-5 sm:px-8 py-2">
-            <div class="flex items-center justify-between h-16 gap-3 sm:gap-6">
+    <div class="sticky top-0 z-40 max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 w-full">
+        <header class="bg-slate-900/95 backdrop-blur-2xl border border-slate-700/80 rounded-b-2xl sm:rounded-b-3xl shadow-2xl shadow-black/80 px-2.5 sm:px-6 lg:px-8 py-2">
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4 lg:gap-6">
                 <!-- Logo NEXVORA (Bên trái) -->
-                <a href="<?= BASE_URL ?>" class="flex items-center space-x-2 group flex-shrink-0">
-                    <img src="<?= BASE_URL ?>public/images/logo.png" alt="NEXVORA N Emblem" class="h-8 sm:h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(6,182,212,0.45)] group-hover:scale-105 transition duration-300">
-                    <span class="text-base sm:text-lg font-black tracking-tight text-white leading-none whitespace-nowrap">NEX<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400">VORA</span></span>
+                <a href="<?= BASE_URL ?>" class="flex items-center space-x-1.5 sm:space-x-2 group flex-shrink-0">
+                    <img src="<?= BASE_URL ?>public/images/logo.png" alt="NEXVORA N Emblem" class="h-6 sm:h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(6,182,212,0.45)] group-hover:scale-105 transition duration-300">
+                    <span class="text-sm sm:text-lg font-black tracking-tight text-white leading-none whitespace-nowrap">NEX<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400">VORA</span></span>
                 </a>
 
-                <!-- Navigation Links: Dàn đều ở giữa, phân bổ khoảng cách đẹp mắt, không để khoảng cách thừa -->
+                <!-- Navigation Links: Hiển thị trên Desktop (>=1024px); Tablet/Mobile dùng Drawer -->
                 <?php
                     $currentUrl = $_GET['url'] ?? 'home';
                     $isHome = ($currentUrl === 'home' || empty($_GET['url']));
@@ -627,7 +628,7 @@
                     $isAccessories = ($currentUrl === 'accessories' || $currentUrl === 'phu-kien');
                     $isContact = ($currentUrl === 'contact' || $currentUrl === 'lien-he');
                 ?>
-                <nav class="hidden md:flex flex-1 items-center justify-center space-x-4 lg:space-x-8 px-2 text-[11px] font-bold uppercase tracking-wider">
+                <nav class="hidden lg:flex flex-1 items-center justify-center space-x-6 xl:space-x-8 px-2 text-[11px] font-bold uppercase tracking-wider">
                     <!-- 1. Trang Chủ -->
                     <a href="<?= BASE_URL ?>" class="flex flex-col items-center justify-center hover:text-cyan-400 hover:bg-slate-800/40 rounded-xl transition group py-1 px-2.5 <?= $isHome ? 'text-cyan-400 font-extrabold' : 'text-slate-300' ?>">
                         <i class="fa-solid fa-house text-xs mb-1 group-hover:scale-110 transition"></i>
@@ -651,16 +652,16 @@
                                     <i class="fa-solid fa-layer-group text-primary-400 mr-2"></i> Tất cả các hãng
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=phones&brand=1" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-brands fa-apple text-slate-200 mr-2"></i> iPhone (Apple)
+                                    <i class="fa-brands fa-apple text-slate-200 mr-2"></i> iPhone
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=phones&brand=2" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-gem text-blue-400 mr-2"></i> Samsung Galaxy
+                                    <i class="fa-solid fa-gem text-blue-400 mr-2"></i> Samsung 
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=phones&brand=3" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-fire text-amber-400 mr-2"></i> Xiaomi Leica Flagship
+                                    <i class="fa-solid fa-fire text-amber-400 mr-2"></i> Xiaomi 
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=phones&brand=4" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-camera text-emerald-400 mr-2"></i> OPPO Hasselblad
+                                    <i class="fa-solid fa-camera text-emerald-400 mr-2"></i> OPPO 
                                 </a>
                             </div>
                         </div>
@@ -683,19 +684,19 @@
                                     <i class="fa-solid fa-cubes text-primary-400 mr-2"></i> Tất cả phụ kiện
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=accessories&category=2" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-headphones-simple text-purple-400 mr-2"></i> Tai nghe Bluetooth ANC
+                                    <i class="fa-solid fa-headphones-simple text-purple-400 mr-2"></i> Tai nghe Bluetooth 
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=accessories&category=3" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-headphones text-cyan-400 mr-2"></i> Tai nghe có dây Type-C/3.5mm
+                                    <i class="fa-solid fa-headphones text-cyan-400 mr-2"></i> Tai nghe có dây
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=accessories&category=4" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-bolt text-amber-400 mr-2"></i> Củ sạc & Cáp sạc GaN
+                                    <i class="fa-solid fa-bolt text-amber-400 mr-2"></i> Củ sạc & Cáp sạc 
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=accessories&category=6" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-battery-three-quarters text-emerald-400 mr-2"></i> Sạc dự phòng MagSafe
+                                    <i class="fa-solid fa-battery-three-quarters text-emerald-400 mr-2"></i> Sạc dự phòng 
                                 </a>
                                 <a href="<?= BASE_URL ?>index.php?url=accessories&category=5" class="block px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                                    <i class="fa-solid fa-shield-halved text-rose-400 mr-2"></i> Ốp lưng & Cường lực 9H
+                                    <i class="fa-solid fa-shield-halved text-rose-400 mr-2"></i> Ốp lưng & Cường lực
                                 </a>
                             </div>
                         </div>
@@ -708,10 +709,10 @@
                     </a>
                 </nav>
 
-                <!-- Search Bar, Auth User & Cart Actions -->
-                <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
-                    <!-- Thanh Tìm Kiếm Đa Năng (Được thu ngắn gọn gàng) -->
-                    <div class="relative header-search-box">
+                <!-- Search Bar, Auth User, Cart & Mobile Menu Toggle -->
+                <div class="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
+                    <!-- Thanh Tìm Kiếm Đa Năng (Ẩn bớt trên Mobile <640px để không tràn ngang; có sẵn trong Menu Mobile) -->
+                    <div class="relative header-search-box hidden sm:block">
                         <form action="<?= BASE_URL ?>index.php" method="GET" class="relative flex items-center">
                             <input type="hidden" name="url" value="products">
                             <div class="relative flex items-center">
@@ -765,10 +766,10 @@
                             </span>
                         </a>
 
-                        <!-- Nút Đăng nhập cho khách (Nằm trên 1 dòng, không xuống hàng) -->
+                        <!-- Nút Đăng nhập cho khách (Nằm trên 1 dòng, gọn gàng trên Mobile) -->
                         <a href="<?= BASE_URL ?>index.php?url=auth/login" 
-                           class="bg-gradient-to-r from-primary-600 to-cyan-500 hover:from-primary-500 hover:to-cyan-400 text-white font-extrabold text-xs py-1.5 px-3 rounded-xl shadow-lg shadow-primary-500/25 transition flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
-                            <i class="fa-solid fa-right-to-bracket text-xs"></i>
+                           class="bg-gradient-to-r from-primary-600 to-cyan-500 hover:from-primary-500 hover:to-cyan-400 text-white font-extrabold text-[11px] sm:text-xs py-1.5 px-2 sm:px-3 rounded-xl shadow-lg shadow-primary-500/25 transition flex items-center gap-1 sm:gap-1.5 whitespace-nowrap flex-shrink-0">
+                            <i class="fa-solid fa-right-to-bracket text-[11px] sm:text-xs"></i>
                             <span class="whitespace-nowrap">Đăng Nhập</span>
                         </a>
                     <?php else: ?>
@@ -839,10 +840,66 @@
                             </div>
                         </div>
                     <?php endif; ?>
+
+                    <!-- Nút Menu Mobile/Tablet (<1024px) -->
+                    <button type="button" id="mobileMenuToggleBtn" onclick="toggleMobileMenu()" aria-label="Mở menu điều hướng"
+                            class="lg:hidden bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 hover:text-cyan-400 p-2 rounded-xl transition flex items-center justify-center flex-shrink-0">
+                        <i id="mobileMenuIcon" class="fa-solid fa-bars text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile / Tablet Collapsible Menu Drawer (<1024px) -->
+            <div id="mobileMenuDrawer" class="hidden lg:hidden border-t border-slate-800/90 mt-2 pt-3 pb-2 space-y-3">
+                <!-- Mobile Search Form (<640px) -->
+                <form action="<?= BASE_URL ?>index.php" method="GET" class="sm:hidden relative flex items-center">
+                    <input type="hidden" name="url" value="products">
+                    <span class="absolute left-3 text-slate-400 pointer-events-none text-xs">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" name="q" value="<?= htmlspecialchars($_GET['q'] ?? '') ?>" placeholder="Tìm kiếm điện thoại, phụ kiện..."
+                           class="w-full pl-9 pr-16 py-2 text-xs rounded-xl border border-slate-700/80 bg-slate-950/90 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-400">
+                    <button type="submit" class="absolute right-1.5 bg-primary-600 hover:bg-primary-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Tìm</button>
+                </form>
+
+                <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                    <a href="<?= BASE_URL ?>" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-950/60 <?= $isHome ? 'text-cyan-400 border-cyan-500/40' : 'text-slate-200 hover:text-cyan-400' ?>">
+                        <i class="fa-solid fa-house text-xs"></i> Trang Chủ
+                    </a>
+                    <a href="<?= BASE_URL ?>index.php?url=phones" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-950/60 <?= $isPhones ? 'text-cyan-400 border-cyan-500/40' : 'text-slate-200 hover:text-cyan-400' ?>">
+                        <i class="fa-solid fa-mobile-screen text-xs"></i> Điện Thoại
+                    </a>
+                    <a href="<?= BASE_URL ?>index.php?url=accessories" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-950/60 <?= $isAccessories ? 'text-cyan-400 border-cyan-500/40' : 'text-slate-200 hover:text-cyan-400' ?>">
+                        <i class="fa-solid fa-headphones text-xs"></i> Phụ Kiện
+                    </a>
+                    <a href="<?= BASE_URL ?>index.php?url=contact" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-950/60 <?= $isContact ? 'text-cyan-400 border-cyan-500/40' : 'text-slate-200 hover:text-cyan-400' ?>">
+                        <i class="fa-solid fa-headset text-xs"></i> Liên Hệ
+                    </a>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                    <a href="<?= BASE_URL ?>index.php?url=phones&brand=1" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">iPhone</a>
+                    <a href="<?= BASE_URL ?>index.php?url=phones&brand=2" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">Samsung</a>
+                    <a href="<?= BASE_URL ?>index.php?url=phones&brand=3" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">Xiaomi</a>
+                    <a href="<?= BASE_URL ?>index.php?url=phones&brand=4" class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white">OPPO</a>
+                    <a href="<?= BASE_URL ?>index.php?url=order/track" class="px-2.5 py-1 rounded-lg bg-primary-950/60 text-cyan-300 border border-primary-700/40">Tra cứu đơn hàng</a>
                 </div>
             </div>
         </header>
     </div>
+
+    <script>
+    function toggleMobileMenu() {
+        const drawer = document.getElementById('mobileMenuDrawer');
+        const icon = document.getElementById('mobileMenuIcon');
+        if (!drawer) return;
+        const isHidden = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !isHidden);
+        if (icon) {
+            icon.className = isHidden ? 'fa-solid fa-xmark text-sm' : 'fa-solid fa-bars text-sm';
+        }
+    }
+    </script>
 
     <script>
     function guestCartAlert() {

@@ -11,34 +11,10 @@ COLLATE utf8mb4_unicode_ci;
 
 USE `DuAn1_db`;
 
--- Tắt kiểm tra khóa ngoại để xóa và tạo mới an toàn
-SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
+
 
 -- ==============================================================
--- BƯỚC 1: XÓA CÁC BẢNG CŨ ĐỂ TẠO MỚI SẠCH SẼ 100%
--- ==============================================================
-DROP TABLE IF EXISTS `coupon_usages`;
-DROP TABLE IF EXISTS `guest_reservations`;
-DROP TABLE IF EXISTS `user_carts`;
-DROP TABLE IF EXISTS `wishlists`;
-DROP TABLE IF EXISTS `coupons`;
-DROP TABLE IF EXISTS `payments`;
-DROP TABLE IF EXISTS `warranties`;
-DROP TABLE IF EXISTS `product_reviews`;
-DROP TABLE IF EXISTS `order_items`;
-DROP TABLE IF EXISTS `contacts`;
-DROP TABLE IF EXISTS `orders`;
-DROP TABLE IF EXISTS `product_attributes`;
-DROP TABLE IF EXISTS `product_galleries`;
-DROP TABLE IF EXISTS `product_colors`;
-DROP TABLE IF EXISTS `products`;
-DROP TABLE IF EXISTS `categories`;
-DROP TABLE IF EXISTS `brands`;
-DROP TABLE IF EXISTS `users`;
-
--- ==============================================================
--- BƯỚC 2: TẠO CẤU TRÚC CÁC BẢNG CHUẨN HÓA
+-- BƯỚC 1: TẠO CẤU TRÚC CÁC BẢNG CHUẨN HÓA
 -- ==============================================================
 
 -- 1. BẢNG: `categories` (Danh mục sản phẩm)
@@ -373,7 +349,7 @@ CREATE TABLE IF NOT EXISTS `coupon_usages` (
 
 
 -- ==============================================================
--- BƯỚC 3: DỮ LIỆU CẤU HÌNH GỐC HỆ THỐNG
+-- BƯỚC 2: DỮ LIỆU CẤU HÌNH GỐC HỆ THỐNG
 -- (6 DANH MỤC, 10 THƯƠNG HIỆU & 1 TÀI KHOẢN ADMIN)
 -- ==============================================================
 
@@ -633,7 +609,6 @@ INSERT INTO `product_colors` (`id`, `product_id`, `color_name`, `color_image`, `
 (49, 27, 'Xám', 'https://placehold.co/600x600/6b7280/ffffff/png?text=Pin+X%C3%A1m', 30),
 (50, 28, 'Đen', 'https://placehold.co/600x600/111827/ffffff/png?text=Pin+%C4%90en', 40);
 
-SET FOREIGN_KEY_CHECKS = 1;
 
 -- ==============================================================
 -- HOÀN TẤT KHỞI TẠO CƠ SỞ DỮ LIỆU ĐẦY ĐỦ 100% (ĐÃ BỎ SẢN PHẨM MẪU)!

@@ -13,7 +13,7 @@
     <div class="glass-card rounded-3xl p-6 sm:p-8">
         <form action="<?= BASE_URL ?>index.php" method="GET">
             <input type="hidden" name="url" value="order/track">
-            <div class="flex gap-2">
+            <div class="flex flex-col sm:flex-row gap-2">
                 <input type="text" name="search" value="<?= htmlspecialchars($keyword) ?>" placeholder="Nhập Số điện thoại hoặc Mã đơn hàng..." required
                     class="w-full text-xs p-3.5 rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
                 <button type="submit" class="bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white text-xs font-bold px-8 py-3.5 rounded-2xl shadow-xl shadow-primary-600/30 transition whitespace-nowrap">

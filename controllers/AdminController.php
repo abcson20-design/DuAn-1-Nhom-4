@@ -1787,10 +1787,10 @@ class AdminController extends BaseController {
                 return;
             }
 
-            // [MÁY TRẠNG THÁI 1 CHIỀU - STATE MACHINE] Ràng buộc nghiêm ngặt thứ tự chuyển trạng thái đơn hàng (Hỗ trợ Admin chọn Hoàn thành để test trực tiếp trên localhost)
+            // [MÁY TRẠNG THÁI 1 CHIỀU TỪNG BƯỚC - STRICT STEP-BY-STEP] Không nhảy bước, Admin xác nhận đủ từng bước kể cả Đang giao -> Hoàn thành
             $allowedTransitions = [
-                'pending' => ['pending', 'confirmed', 'completed', 'cancelled'],
-                'confirmed' => ['confirmed', 'shipping', 'completed', 'cancelled'],
+                'pending' => ['pending', 'confirmed', 'cancelled'],
+                'confirmed' => ['confirmed', 'shipping', 'cancelled'],
                 'shipping' => ['shipping', 'completed'],
                 'completed' => ['completed'], // Khóa cứng hoàn toàn
                 'return_requested' => ['return_requested', 'returned', 'completed'],
@@ -1802,7 +1802,7 @@ class AdminController extends BaseController {
                 $statusLabels = [
                     'pending' => 'Chờ duyệt',
                     'confirmed' => 'Đã duyệt',
-                    'shipping' => 'Đang giao',
+                    'shipping' => 'Đang giao hàng',
                     'completed' => 'Hoàn thành',
                     'return_requested' => 'Chờ hoàn hàng',
                     'returned' => 'Đã trả hàng',
@@ -1810,7 +1810,7 @@ class AdminController extends BaseController {
                 ];
                 $curLabel = $statusLabels[$curStatus] ?? $curStatus;
                 $targetLabel = $statusLabels[$orderStatus] ?? $orderStatus;
-                $errMsg = "Máy trạng thái 1 chiều: Không thể chuyển ngược đơn hàng từ [{$curLabel}] sang [{$targetLabel}]!";
+                $errMsg = "Quy trình từng bước: Không thể nhảy bước hoặc chuyển ngược đơn hàng từ [{$curLabel}] sang [{$targetLabel}]!";
                 if ($isAjax) {
                     if (!headers_sent()) {
                         header('Content-Type: application/json; charset=utf-8');
@@ -2065,7 +2065,38 @@ class AdminController extends BaseController {
         $contactModel = new Contact();
         $contacts = $contactModel->getAll(50);
 
+        $guestReservations = [];
+        try {
+            $orderModel = new Order();
+            $db = $orderModel->getDb();
+            $stmt = $db->query("SELECT * FROM guest_reservations ORDER BY created_at DESC LIMIT 100");
+            $guestReservations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            error_log('[AdminController::contacts] ' . $e->getMessage());
+        }
+
         require_once __DIR__ . '/../views/admin/contacts.php';
+    }
+
+    public function updateGuestReservationStatus(): void {
+        $this->checkAuth();
+        $this->requireCsrf();
+        $id = (int)($_POST['id'] ?? 0);
+        $status = trim((string)($_POST['status'] ?? 'pending'));
+        $allowedStatuses = ['pending', 'contacted', 'completed', 'cancelled'];
+
+        if ($id > 0 && in_array($status, $allowedStatuses, true)) {
+            try {
+                $orderModel = new Order();
+                $db = $orderModel->getDb();
+                $stmt = $db->prepare("UPDATE guest_reservations SET status = ? WHERE id = ?");
+                $stmt->execute([$status, $id]);
+                $_SESSION['flash_admin_ok'] = 'Đã cập nhật trạng thái đặt giữ chỗ #' . $id . ' thành công!';
+            } catch (Throwable $e) {
+                $_SESSION['flash_admin_err'] = 'Không thể cập nhật trạng thái giữ chỗ: ' . $e->getMessage();
+            }
+        }
+        $this->redirect(BASE_URL . 'index.php?url=admin/contacts');
     }
 
     public function updateContactStatus(): void {

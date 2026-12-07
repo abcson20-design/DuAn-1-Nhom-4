@@ -12,13 +12,13 @@
 <body class="bg-gradient-to-b from-[#0b172e] via-[#0f2347] to-[#0a162c] text-slate-100 min-h-screen flex flex-col relative overflow-x-hidden selection:bg-primary-600 selection:text-white">
     <?php require_once __DIR__ . '/partials/bg_effects.php'; ?>
     <!-- Admin Navbar -->
-    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 sticky top-0 z-40">
-        <div class="flex items-center justify-between max-w-[1550px] mx-auto">
-            <div class="flex items-center space-x-3">
+    <header class="bg-slate-900 border-b border-slate-800 px-3 sm:px-6 py-3 sticky top-0 z-40">
+        <div class="flex items-center justify-between gap-2 max-w-[1550px] mx-auto">
+            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
                 <img src="<?= BASE_URL ?>public/images/logo.png" alt="NEXVORA Logo" class="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(6,182,212,0.45)]">
                 <span class="text-base font-black tracking-tight text-white">NEX<span class="text-cyan-400">VORA</span> Admin</span>
             </div>
-            <a href="<?= BASE_URL ?>index.php?url=admin/products" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3.5 py-1.5 rounded-xl border border-slate-700 transition flex items-center">
+            <a href="<?= BASE_URL ?>index.php?url=admin/products" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 sm:px-3.5 py-1.5 rounded-xl border border-slate-700 transition flex items-center whitespace-nowrap">
                 <i class="fa-solid fa-arrow-left mr-1.5"></i> Quay lại danh sách
             </a>
         </div>

@@ -3,6 +3,23 @@
  */
 
 document.addEventListener('DOMContentLoaded', function () {
+    // 0. Intercept "Mua ngay" forms for Guests -> Open Đặt Giữ Chỗ Nhanh form
+    const buyNowForms = document.querySelectorAll('form[action*="cart/buy-now"]');
+    buyNowForms.forEach(form => {
+        form.addEventListener('submit', function (e) {
+            if (window.IS_GUEST) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const productId = formData.get('product_id') || '';
+                const color = formData.get('color') || '';
+                const quantity = formData.get('quantity') || '1';
+                if (typeof window.openGuestHoldModal === 'function') {
+                    window.openGuestHoldModal(productId, color, quantity);
+                }
+            }
+        });
+    });
+
     // 1. AJAX Add to Cart
     const addToCartForms = document.querySelectorAll('.ajax-add-to-cart');
     addToCartForms.forEach(form => {

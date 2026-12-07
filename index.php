@@ -351,6 +351,8 @@ switch ($route) {
             $controller->contacts();
         } elseif ($action === 'contact-status') {
             $controller->updateContactStatus();
+        } elseif ($action === 'guest-reservation-status') {
+            $controller->updateGuestReservationStatus();
         } elseif ($action === 'reviews' || $action === 'danh-gia') {
             $controller->reviews();
         } elseif ($action === 'review-delete' || $action === 'review_delete') {

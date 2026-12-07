@@ -1,40 +1,44 @@
 <div class="space-y-16 pb-20">
     <!-- Hero Banner with 3D Float & Ambient Glow (TechZone Style) -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div class="relative rounded-3xl overflow-hidden border border-slate-700/60 bg-gradient-to-br from-slate-900/90 via-indigo-950/80 to-slate-900/90 p-8 md:p-14 shadow-2xl backdrop-blur-2xl">
+        <div class="relative rounded-3xl overflow-hidden border border-slate-700/60 bg-gradient-to-br from-slate-900/90 via-indigo-950/80 to-slate-900/90 p-6 sm:p-8 lg:p-14 shadow-2xl backdrop-blur-2xl">
             <!-- Decorative Backlight -->
             <div class="absolute top-0 right-1/4 w-72 h-72 bg-primary-500/20 rounded-full blur-[90px] pointer-events-none"></div>
             <div class="absolute bottom-0 right-10 w-80 h-80 bg-cyan-500/20 rounded-full blur-[100px] pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
-                <div class="max-w-xl space-y-6 text-center md:text-left">
+            <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10">
+                <div class="max-w-xl space-y-5 sm:space-y-6 text-center lg:text-left">
                     <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary-500/20 text-cyan-300 border border-primary-500/30 backdrop-blur-md animate-pulse">
                         <i class="fa-solid fa-microchip mr-2 text-cyan-400"></i> KỶ NGUYÊN CÔNG NGHỆ 2026
                     </span>
-                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
                         Chinh Phục <br>
                         <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-300 to-primary-400">Đỉnh Cao Hiệu Năng</span>
                     </h1>
                     <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
                         Hệ thống phân phối điện thoại flagship Apple, Samsung, Xiaomi, OPPO chính hãng cùng hệ sinh thái tai nghe chống ồn ANC & phụ kiện sạc nhanh GaN cao cấp.
                     </p>
-                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
-                        <a href="<?= BASE_URL ?>index.php?url=phones" class="relative group bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white font-bold px-7 py-3.5 rounded-2xl shadow-xl shadow-primary-600/30 transition transform hover:-translate-y-1 text-xs">
-                            <span class="flex items-center">
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                        <a href="<?= BASE_URL ?>index.php?url=phones" class="relative group bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white font-bold px-6 sm:px-7 py-3.5 rounded-2xl shadow-xl shadow-primary-600/30 transition transform hover:-translate-y-1 text-xs whitespace-nowrap">
+                            <span class="flex items-center whitespace-nowrap">
                                 <i class="fa-solid fa-mobile-screen mr-2"></i> Xem Điện Thoại <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition duration-300"></i>
                             </span>
                         </a>
-                        <a href="<?= BASE_URL ?>index.php?url=accessories" class="bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-semibold px-6 py-3.5 rounded-2xl backdrop-blur-md transition hover:-translate-y-0.5 text-xs">
+                        <a href="<?= BASE_URL ?>index.php?url=accessories" class="bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-semibold px-5 sm:px-6 py-3.5 rounded-2xl backdrop-blur-md transition hover:-translate-y-0.5 text-xs whitespace-nowrap">
                             <i class="fa-solid fa-headphones text-cyan-400 mr-2"></i> Xem Phụ Kiện
                         </a>
                     </div>
                 </div>
 
                 <!-- Floating 3D Device Showcase with Ambient Halo -->
-                <div class="relative mt-4 md:mt-0 flex justify-center">
-                    <div class="w-72 sm:w-80 md:w-96 relative animate-float">
+                <?php $heroImg = !empty($featuredPhones[0]['image']) ? $featuredPhones[0]['image'] : (BASE_URL . 'public/images/logo.png'); ?>
+                <div class="relative mt-2 lg:mt-0 flex justify-center">
+                    <div class="w-64 sm:w-80 lg:w-96 relative animate-float">
                         <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500 to-indigo-600 rounded-3xl blur-2xl opacity-40 transform rotate-6"></div>
-                        <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=700&auto=format&fit=crop" alt="iPhone 15 Pro Max Titan" class="relative z-10 w-full rounded-3xl shadow-2xl border border-slate-700/80 object-cover transform hover:scale-105 transition duration-500">
+                        <img src="<?= htmlspecialchars($heroImg) ?>"
+                             onerror="this.onerror=null;this.src='<?= BASE_URL ?>public/images/logo.png';"
+                             alt="Flagship NEXVORA Store"
+                             class="relative z-10 w-full aspect-[4/3] rounded-3xl shadow-2xl border border-slate-700/80 bg-slate-950/70 object-contain p-4 transform hover:scale-105 transition duration-500">
 
                         <!-- Mini floating badge (Chính Hãng 100%) -->
                         <div class="absolute bottom-4 -left-2 sm:bottom-6 sm:-left-4 z-20 bg-slate-900/95 border border-slate-700/90 py-2.5 px-4 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center space-x-3 hover:scale-105 transition duration-300">

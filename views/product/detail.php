@@ -350,7 +350,7 @@ if (!empty($customGallery) && is_array($customGallery)) {
             </div>
 
             <!-- Price Card -->
-            <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800/80 flex items-baseline space-x-4">
+            <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800/80 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
                 <span class="text-3xl font-black text-cyan-400"><?= number_format($product['price'], 0, ',', '.') ?>đ</span>
                 <?php if (!empty($product['old_price']) && $product['old_price'] > $product['price']): ?>
                     <span class="text-base text-slate-500 line-through"><?= number_format($product['old_price'], 0, ',', '.') ?>đ</span>
@@ -540,7 +540,7 @@ if (!empty($customGallery) && is_array($customGallery)) {
                         <button type="submit" class="flex-1 bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-500 hover:to-indigo-500 text-white text-xs font-bold py-3.5 px-6 rounded-2xl shadow-xl shadow-primary-600/30 transition flex items-center justify-center">
                             <i class="fa-solid fa-cart-plus mr-2 text-sm"></i> Thêm Vào Giỏ Hàng
                         </button>
-                        <button type="button" onclick="document.getElementById('buyNowForm').submit();" class="flex-1 bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white text-xs font-bold py-3.5 px-6 rounded-2xl shadow-xl shadow-rose-600/30 transition flex items-center justify-center">
+                        <button type="button" onclick="if (window.IS_GUEST && typeof window.openGuestHoldModal === 'function') { window.openGuestHoldModal(<?= (int)$product['id'] ?>, document.getElementById('buyNowColor').value, document.getElementById('buyNowQty').value); } else { document.getElementById('buyNowForm').submit(); }" class="flex-1 bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white text-xs font-bold py-3.5 px-6 rounded-2xl shadow-xl shadow-rose-600/30 transition flex items-center justify-center">
                             <i class="fa-solid fa-bolt mr-2 text-sm"></i> Mua Ngay Bây Giờ
                         </button>
                         <?php $isDetailW = !empty($userWishlistIds) && in_array($product['id'], $userWishlistIds); ?>

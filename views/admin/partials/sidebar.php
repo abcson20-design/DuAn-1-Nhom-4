@@ -16,11 +16,31 @@ function getIconClass(string $key, string $active, string $defaultColor): string
     return $isMatch ? 'text-white' : $defaultColor;
 }
 ?>
-<aside class="lg:col-span-1 space-y-4 sticky top-20 self-start">
-    <!-- Nút Quay lại trang trước (Admin Sidebar) -->
+<aside class="lg:col-span-1 space-y-4 lg:sticky lg:top-20 self-start">
+    <!-- Mobile / Tablet Toggle Menu Quản Trị (<1024px) -->
+    <div class="lg:hidden flex items-center gap-2">
+        <button type="button" onclick="toggleAdminSidebar()" id="adminSidebarToggleBtn"
+                class="flex-1 py-2.5 px-4 rounded-2xl bg-slate-900/95 hover:bg-slate-800 text-white border border-cyan-500/40 text-xs font-bold transition flex items-center justify-between shadow-lg">
+            <span class="flex items-center gap-2">
+                <i class="fa-solid fa-bars text-cyan-400"></i>
+                <span>Menu Quản Trị</span>
+            </span>
+            <i id="adminSidebarChevron" class="fa-solid fa-chevron-down text-slate-400 text-[11px] transition-transform duration-200"></i>
+        </button>
+        <button type="button"
+                onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '<?= BASE_URL ?>index.php?url=admin'; }"
+                class="py-2.5 px-3.5 rounded-2xl bg-slate-900/95 hover:bg-slate-800 text-slate-200 hover:text-cyan-400 border border-slate-700/80 text-xs font-bold transition flex items-center gap-1.5 shrink-0"
+                title="Quay lại trang trước đó">
+            <i class="fa-solid fa-arrow-left text-cyan-400"></i>
+            <span>Quay lại</span>
+        </button>
+    </div>
+
+    <div id="adminSidebarContent" class="hidden lg:block space-y-4">
+    <!-- Nút Quay lại trang trước (Admin Sidebar Desktop) -->
     <button type="button" 
             onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '<?= BASE_URL ?>index.php?url=admin'; }" 
-            class="w-full py-2.5 px-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-cyan-400 border border-slate-700/80 hover:border-cyan-500/40 text-xs font-bold transition flex items-center justify-center gap-2 shadow-md group"
+            class="hidden lg:flex w-full py-2.5 px-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-cyan-400 border border-slate-700/80 hover:border-cyan-500/40 text-xs font-bold transition items-center justify-center gap-2 shadow-md group"
             title="Quay lại trang trước đó">
         <i class="fa-solid fa-arrow-left text-cyan-400 group-hover:-translate-x-1 transition-transform"></i>
         <span>Quay Lại Trang Trước</span>
@@ -122,7 +142,7 @@ function getIconClass(string $key, string $active, string $defaultColor): string
                 </a>
                 <a href="<?= BASE_URL ?>index.php?url=admin/contacts" class="flex items-center gap-2.5 px-3 py-2 rounded-xl <?= getNavBtnClass('contacts', $activeNav) ?>">
                     <i class="fa-solid fa-envelope text-xs w-4 text-center <?= getIconClass('contacts', $activeNav, 'text-teal-400') ?>"></i>
-                    <span>Hộp Thư Liên Hệ</span>
+                    <span>Liên Hệ &amp; Giữ Chỗ</span>
                 </a>
             </div>
         </div>
@@ -139,6 +159,20 @@ function getIconClass(string $key, string $active, string $defaultColor): string
             <span>Đăng xuất</span>
         </a>
     </div>
+    </div><!-- /#adminSidebarContent -->
+
+    <script>
+    function toggleAdminSidebar() {
+        const content = document.getElementById('adminSidebarContent');
+        const chevron = document.getElementById('adminSidebarChevron');
+        if (!content) return;
+        const isHidden = content.classList.contains('hidden');
+        content.classList.toggle('hidden', !isHidden);
+        if (chevron) {
+            chevron.classList.toggle('rotate-180', isHidden);
+        }
+    }
+    </script>
 
     <!-- SweetAlert2 & NEXVORA Real-time Engine cho Admin -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

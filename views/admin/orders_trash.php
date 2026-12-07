@@ -13,17 +13,17 @@
     <?php require_once __DIR__ . '/partials/bg_effects.php'; ?>
     
     <!-- Admin Navbar -->
-    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 sticky top-0 z-40">
-        <div class="flex items-center justify-between max-w-[1550px] mx-auto">
-            <div class="flex items-center space-x-3">
+    <header class="bg-slate-900 border-b border-slate-800 px-3 sm:px-6 py-3 sticky top-0 z-40">
+        <div class="flex items-center justify-between gap-2 max-w-[1550px] mx-auto">
+            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
                 <img src="<?= BASE_URL ?>public/images/logo.png" alt="NEXVORA Logo" class="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(6,182,212,0.45)]">
-                <span class="text-base font-black tracking-tight text-white">NEX<span class="text-cyan-400">VORA</span> <span class="text-xs bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded-md ml-2 font-mono">Admin</span></span>
+                <span class="text-sm sm:text-base font-black tracking-tight text-white truncate">NEX<span class="text-cyan-400">VORA</span> <span class="hidden sm:inline-block text-xs bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded-md ml-2 font-mono">Admin</span></span>
             </div>
-            <div class="flex items-center space-x-4 text-xs">
-                <a href="<?= BASE_URL ?>" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-1.5 rounded-xl border border-slate-700 transition flex items-center">
-                    <i class="fa-solid fa-eye mr-1.5"></i> Xem Website
+            <div class="flex items-center space-x-2 sm:space-x-4 text-xs shrink-0">
+                <a href="<?= BASE_URL ?>" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 sm:px-3.5 py-1.5 rounded-xl border border-slate-700 transition flex items-center whitespace-nowrap">
+                    <i class="fa-solid fa-eye mr-1.5"></i><span class="hidden sm:inline">Xem </span>Web<span class="hidden sm:inline">site</span>
                 </a>
-                <a href="<?= BASE_URL ?>index.php?url=admin/logout" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-3 py-1.5 rounded-xl border border-red-500/30 transition">
+                <a href="<?= BASE_URL ?>index.php?url=admin/logout" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-2.5 sm:px-3 py-1.5 rounded-xl border border-red-500/30 transition whitespace-nowrap">
                     <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Thoát
                 </a>
             </div>

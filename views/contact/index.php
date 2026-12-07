@@ -121,7 +121,7 @@
                             <span>Phân quyền bảo mật tài khoản: Khách chỉ được xem thông tin</span>
                         </div>
                         <p class="text-xs text-slate-300 leading-relaxed">
-                            Để bảo vệ an toàn thông tin và tránh thư rác tự động, chức năng gửi liên hệ, khiếu nại và yêu cầu bảo hành chỉ mở cho thành viên **User đã đăng nhập**. Quý khách vui lòng đăng nhập hoặc tạo tài khoản miễn phí để gửi thông tin.
+                            Để bảo vệ an toàn thông tin và tránh thư rác tự động, chức năng gửi liên hệ, khiếu nại và yêu cầu bảo hành chỉ mở cho thành viên <strong class="text-amber-300">User đã đăng nhập</strong>. Quý khách vui lòng đăng nhập hoặc tạo tài khoản miễn phí để gửi thông tin.
                         </p>
                         <div class="flex flex-wrap gap-3 pt-2">
                             <a href="<?= BASE_URL ?>index.php?url=auth/login&msg=login_required_contact&redirect=index.php?url=contact" 

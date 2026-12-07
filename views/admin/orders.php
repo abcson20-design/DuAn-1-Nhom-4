@@ -12,17 +12,17 @@
 <body class="bg-gradient-to-b from-[#0b172e] via-[#0f2347] to-[#0a162c] text-slate-100 min-h-screen flex flex-col relative overflow-x-hidden selection:bg-primary-600 selection:text-white">
     <?php require_once __DIR__ . '/partials/bg_effects.php'; ?>
     <!-- Admin Navbar -->
-    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 sticky top-0 z-40">
-        <div class="flex items-center justify-between max-w-[1550px] mx-auto">
-            <div class="flex items-center space-x-3">
+    <header class="bg-slate-900 border-b border-slate-800 px-3 sm:px-6 py-3 sticky top-0 z-40">
+        <div class="flex items-center justify-between gap-2 max-w-[1550px] mx-auto">
+            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
                 <img src="<?= BASE_URL ?>public/images/logo.png" alt="NEXVORA Logo" class="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(6,182,212,0.45)]">
-                <span class="text-base font-black tracking-tight text-white">NEX<span class="text-cyan-400">VORA</span> <span class="text-xs bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded-md ml-2 font-mono">Admin</span></span>
+                <span class="text-sm sm:text-base font-black tracking-tight text-white truncate">NEX<span class="text-cyan-400">VORA</span> <span class="hidden sm:inline-block text-xs bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded-md ml-2 font-mono">Admin</span></span>
             </div>
-            <div class="flex items-center space-x-4 text-xs">
-                <a href="<?= BASE_URL ?>" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-1.5 rounded-xl border border-slate-700 transition flex items-center">
-                    <i class="fa-solid fa-eye mr-1.5"></i> Xem Website
+            <div class="flex items-center space-x-2 sm:space-x-4 text-xs shrink-0">
+                <a href="<?= BASE_URL ?>" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 sm:px-3.5 py-1.5 rounded-xl border border-slate-700 transition flex items-center whitespace-nowrap">
+                    <i class="fa-solid fa-eye mr-1.5"></i><span class="hidden sm:inline">Xem </span>Web<span class="hidden sm:inline">site</span>
                 </a>
-                <a href="<?= BASE_URL ?>index.php?url=admin/logout" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-3 py-1.5 rounded-xl border border-red-500/30 transition">
+                <a href="<?= BASE_URL ?>index.php?url=admin/logout" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-2.5 sm:px-3 py-1.5 rounded-xl border border-red-500/30 transition whitespace-nowrap">
                     <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Thoát
                 </a>
             </div>
@@ -337,13 +337,13 @@
                         <table class="w-full text-left text-xs">
                             <thead>
                                 <tr class="text-[10px] text-slate-400 uppercase tracking-wider border-b border-slate-800/80">
-                                    <th class="py-3 px-4 whitespace-nowrap">Mã Đơn</th>
-                                    <th class="py-3 px-4 whitespace-nowrap">Khách Hàng</th>
-                                    <th class="py-3 px-4 whitespace-nowrap">Tổng Tiền</th>
-                                    <th class="py-3 px-4 whitespace-nowrap">Phương Thức</th>
-                                    <th class="py-3 px-4 whitespace-nowrap">Thanh Toán</th>
-                                    <th class="py-3 px-4 whitespace-nowrap">Cập Nhật Trạng Thái & Thao Tác</th>
-                                    <th class="py-3 px-4 text-right whitespace-nowrap">Xóa / Thùng Rác</th>
+                                    <th class="py-3 px-2.5 whitespace-nowrap">Mã Đơn</th>
+                                    <th class="py-3 px-2.5 whitespace-nowrap">Khách Hàng</th>
+                                    <th class="py-3 px-2.5 whitespace-nowrap">Tổng Tiền</th>
+                                    <th class="py-3 px-2.5 whitespace-nowrap">Phương Thức</th>
+                                    <th class="py-3 px-2.5 whitespace-nowrap">Thanh Toán</th>
+                                    <th class="py-3 px-2.5 whitespace-nowrap">Cập Nhật Trạng Thái & Thao Tác</th>
+                                    <th class="py-3 px-2.5 text-right whitespace-nowrap">Xóa / Thùng Rác</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-800/60 text-slate-300">
@@ -507,12 +507,12 @@
                                                         <input type="hidden" name="ajax" value="1">
                                                         <?= csrf_field() ?>
                                                         
-                                                        <!-- Trạng thái đơn hàng (Tuân thủ máy trạng thái 1 chiều, hỗ trợ Admin chọn Hoàn thành để test trực tiếp trên localhost) -->
+                                                        <!-- Trạng thái đơn hàng (Quy trình từng bước chặt chẽ: Chờ duyệt -> Đã duyệt -> Đang giao hàng -> Hoàn thành, không nhảy bước) -->
                                                         <?php
                                                             $allowedStateMap = [
-                                                                'pending' => ['pending' => '⏳ Chờ duyệt', 'confirmed' => '✅ Đã duyệt', 'completed' => '🎉 Hoàn thành (Test)', 'cancelled' => '❌ Hủy đơn'],
-                                                                'confirmed' => ['confirmed' => '✅ Đã duyệt', 'shipping' => '🚚 Đang giao', 'completed' => '🎉 Hoàn thành', 'cancelled' => '❌ Hủy đơn'],
-                                                                'shipping' => ['shipping' => '🚚 Đang giao', 'completed' => '🎉 Hoàn thành'],
+                                                                'pending' => ['pending' => '⏳ Chờ duyệt', 'confirmed' => '✅ Đã duyệt', 'cancelled' => '❌ Hủy đơn'],
+                                                                'confirmed' => ['confirmed' => '✅ Đã duyệt', 'shipping' => '🚚 Đang giao hàng', 'cancelled' => '❌ Hủy đơn'],
+                                                                'shipping' => ['shipping' => '🚚 Đang giao hàng', 'completed' => '🎉 Hoàn thành (Đã giao)'],
                                                                 'completed' => ['completed' => '🎉 Hoàn thành'],
                                                                 'return_requested' => ['return_requested' => '📨 Yêu cầu trả hàng (chờ duyệt)', 'returned' => '🔄 Đã trả hàng', 'completed' => '🎉 Hoàn thành (Từ chối)'],
                                                                 'returned' => ['returned' => '🔄 Đã trả hàng'],
@@ -636,20 +636,20 @@
     <!-- MODAL CHI TIẾT ĐƠN HÀNG (POPUP XEM NHANH) -->
     <div id="orderDetailModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
-            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                        <i class="fa-solid fa-receipt text-lg"></i>
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/50">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+                        <i class="fa-solid fa-receipt text-base sm:text-lg"></i>
                     </div>
-                    <div>
-                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-extrabold text-white flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span>Chi Tiết Đơn Hàng</span>
-                            <span id="modalOrderCode" class="text-cyan-400 font-mono text-sm"></span>
+                            <span id="modalOrderCode" class="text-cyan-400 font-mono text-xs sm:text-sm break-all"></span>
                         </h3>
-                        <p id="modalOrderDate" class="text-xs text-slate-400"></p>
+                        <p id="modalOrderDate" class="text-[11px] sm:text-xs text-slate-400"></p>
                     </div>
                 </div>
-                <button type="button" onclick="closeOrderDetailModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition">
+                <button type="button" onclick="closeOrderDetailModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition shrink-0">
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
@@ -879,11 +879,12 @@
             }
         }
 
-        // Ràng buộc nghiêm ngặt Ship COD: Admin không được tự ý bấm Hoàn thành / Đã giao hàng
-        if (selectEl.name === 'order_status' && newOrderStatus === 'completed') {
+        // Cho phép Admin xác nhận bước Giao hàng thành công -> Hoàn thành (kể cả đơn COD)
+        if (selectEl.name === 'order_status' && newOrderStatus === 'completed' && prevValue !== 'completed') {
             const payMethod = form.getAttribute('data-payment-method') || '';
-            if (payMethod === 'cod' && prevValue !== 'completed') {
-                alert('Quy định nghiêm ngặt: Với đơn hàng Ship COD (Thanh toán khi nhận hàng), Admin không được tự ý bấm "Hoàn thành / Đã giao hàng".\n\nĐơn hàng chỉ được xác nhận Hoàn thành khi Shipper giao hàng thành công hoặc Khách hàng bấm "Đã nhận hàng"!');
+            const extraNote = (payMethod === 'cod') ? '\n(Đơn COD sẽ tự động đồng bộ trạng thái thanh toán sang "Đã TT").' : '';
+            const confirmComplete = confirm(`Xác nhận đơn hàng #${orderCode} đã giao hàng thành công và chuyển sang "Hoàn thành"?${extraNote}`);
+            if (!confirmComplete) {
                 selectEl.value = prevValue;
                 return;
             }
@@ -912,8 +913,26 @@
             const result = await response.json();
 
             if (response.ok && result.success) {
-                // Cập nhật giá trị mốc
+                // Cập nhật giá trị mốc & danh sách bước tiếp theo (không nhảy bước)
                 selectEl.setAttribute('data-prev-value', selectEl.value);
+                if (orderStatusSelect && result.order_status) {
+                    const nextStepMap = {
+                        pending: [['pending', '⏳ Chờ duyệt'], ['confirmed', '✅ Đã duyệt'], ['cancelled', '❌ Hủy đơn']],
+                        confirmed: [['confirmed', '✅ Đã duyệt'], ['shipping', '🚚 Đang giao hàng'], ['cancelled', '❌ Hủy đơn']],
+                        shipping: [['shipping', '🚚 Đang giao hàng'], ['completed', '🎉 Hoàn thành (Đã giao)']],
+                        completed: [['completed', '🎉 Hoàn thành']],
+                        return_requested: [['return_requested', '📨 Yêu cầu trả hàng (chờ duyệt)'], ['returned', '🔄 Đã trả hàng'], ['completed', '🎉 Hoàn thành (Từ chối)']],
+                        returned: [['returned', '🔄 Đã trả hàng']],
+                        cancelled: [['cancelled', '❌ Đã hủy']]
+                    };
+                    const opts = nextStepMap[result.order_status];
+                    if (opts) {
+                        orderStatusSelect.innerHTML = opts.map(([val, lbl]) =>
+                            `<option value="${val}" ${val === result.order_status ? 'selected' : ''}>${lbl}</option>`
+                        ).join('');
+                        orderStatusSelect.setAttribute('data-prev-value', result.order_status);
+                    }
+                }
                 if (result.payment_status && paymentStatusSelect) {
                     paymentStatusSelect.value = result.payment_status;
                     paymentStatusSelect.setAttribute('data-prev-value', result.payment_status);
@@ -970,8 +989,8 @@
                 // Toast thông báo nổi góc trên
                 showAutoSaveToast(result.message || `Đã lưu đơn #${orderCode} thành công!`, 'success');
 
-                // Nếu đơn bị hủy -> tải lại sau 1.2s để chuyển sang chế độ Khóa
-                if (newOrderStatus === 'cancelled' || newOrderStatus === 'returned') {
+                // Nếu đơn đã hoàn thành, hủy hoặc trả hàng -> tải lại sau 1.2s để chuyển sang chế độ Khóa
+                if (newOrderStatus === 'completed' || newOrderStatus === 'cancelled' || newOrderStatus === 'returned') {
                     setTimeout(() => {
                         location.reload();
                     }, 1200);
