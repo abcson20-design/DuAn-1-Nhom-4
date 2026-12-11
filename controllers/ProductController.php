@@ -6,6 +6,16 @@ require_once __DIR__ . '/../models/Brand.php';
 require_once __DIR__ . '/../models/Review.php';
 
 class ProductController extends BaseController {
+    private function getSearchKeyword(): ?string {
+        if (!empty($_GET['q'])) {
+            return trim((string)$_GET['q']);
+        }
+        if (!empty($_GET['search'])) {
+            return trim((string)$_GET['search']);
+        }
+        return null;
+    }
+
     /**
      * TRANG ĐIỆN THOẠI CHUYÊN BIỆT (Nhiều hãng: Apple, Samsung, Xiaomi, OPPO...)
      */
@@ -18,7 +28,7 @@ class ProductController extends BaseController {
         $filters = [
             'category_id' => 1, // Luôn luôn là Điện thoại thông minh
             'brand_id' => $selectedBrandId,
-            'keyword' => !empty($_GET['q']) ? trim($_GET['q']) : null,
+            'keyword' => $this->getSearchKeyword(),
             'min_price' => !empty($_GET['min_price']) ? (float)$_GET['min_price'] : null,
             'max_price' => !empty($_GET['max_price']) ? (float)$_GET['max_price'] : null,
             'sort' => $_GET['sort'] ?? 'newest'
@@ -61,7 +71,7 @@ class ProductController extends BaseController {
             'exclude_category_id' => 1, // Loại trừ điện thoại, chỉ lấy phụ kiện
             'category_id' => $selectedCatId,
             'brand_id' => !empty($_GET['brand']) ? (int)$_GET['brand'] : null,
-            'keyword' => !empty($_GET['q']) ? trim($_GET['q']) : null,
+            'keyword' => $this->getSearchKeyword(),
             'device' => !empty($_GET['device']) ? trim($_GET['device']) : null,
             'min_price' => !empty($_GET['min_price']) ? (float)$_GET['min_price'] : null,
             'max_price' => !empty($_GET['max_price']) ? (float)$_GET['max_price'] : null,
@@ -112,7 +122,7 @@ class ProductController extends BaseController {
         $filters = [
             'category_id' => $categoryId,
             'brand_id' => !empty($_GET['brand']) ? (int)$_GET['brand'] : null,
-            'keyword' => !empty($_GET['q']) ? trim($_GET['q']) : null,
+            'keyword' => $this->getSearchKeyword(),
             'device' => !empty($_GET['device']) ? trim($_GET['device']) : null,
             'min_price' => !empty($_GET['min_price']) ? (float)$_GET['min_price'] : null,
             'max_price' => !empty($_GET['max_price']) ? (float)$_GET['max_price'] : null,
