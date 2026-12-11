@@ -220,10 +220,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (data.exists) {
                     isPhoneUnique = false;
-                    setFeedback(phFeedback, phoneInput, false, '❌ SĐT này đã có người đăng ký!');
+                    setFeedback(phFeedback, phoneInput, false, 'SĐT này đã có người đăng ký!');
                 } else {
                     isPhoneUnique = true;
-                    setFeedback(phFeedback, phoneInput, true, '✅ SĐT hợp lệ và khả dụng');
+                    setFeedback(phFeedback, phoneInput, true, 'SĐT hợp lệ và khả dụng');
                 }
             } catch (err) {
                 phoneSpinner.classList.add('hidden');

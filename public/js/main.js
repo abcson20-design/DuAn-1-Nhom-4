@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             html: '<div class="text-left text-xs text-slate-300 space-y-3">' +
                                   '<p class="text-slate-400">Bạn đang duyệt với tư cách Khách. Bạn có thể <b>Đặt giữ chỗ ngay</b> (CSKH sẽ liên hệ giao tận nơi) hoặc <b>Đăng nhập</b> để quản lý đơn:</p>' +
                                   '<div class="grid grid-cols-1 gap-2 pt-1">' +
-                                  '<button type="button" id="btnSwalGuestHold" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg"><i class="fa-solid fa-bolt"></i> ⚡ Đặt Giữ Chỗ Nhanh (Không cần đăng nhập)</button>' +
+                                  '<button type="button" id="btnSwalGuestHold" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg"><i class="fa-solid fa-bolt"></i> Đặt Giữ Chỗ Nhanh (Không cần đăng nhập)</button>' +
                                   '<button type="button" id="btnSwalLogin" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập Mua Trực Tiếp</button>' +
                                   '</div>' +
                                   '</div>',
